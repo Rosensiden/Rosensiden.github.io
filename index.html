@@ -85,6 +85,15 @@ a.tile:hover{border-color:var(--cor)}
 .tilbud li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 .tilbud span{color:var(--soft)}
 .tilbud b{color:var(--cor3)}
+.fagrutenett{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;margin:8px 0 20px}
+.fagkort{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:4px;text-decoration:none;min-height:170px}
+.fagkort:hover{border-color:var(--cor)}
+.fagkort h3{margin:4px 0 0}.fagkort p{margin:0;color:var(--soft)}
+.fagkort svg,.faghode svg{width:52px;height:52px}
+.fagkort .go{margin-top:auto;padding-top:10px;font-weight:600;color:var(--cor)}
+.faghode{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
+.tilbake{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--cor3);text-decoration:none}
+.tom{background:transparent;border:2px dashed var(--line);border-radius:16px;padding:22px;color:var(--soft);grid-column:1/-1}
 hr.skille{border:0;border-top:1px solid var(--line);margin:36px 0}
 footer{background:var(--ink);color:var(--bg)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
@@ -137,18 +146,19 @@ footer .wm{font-size:24px}
   </section>
 
   <section class="view band" id="v-laering" hidden>
-    <div class="wrap">
-      <span class="tag">Under bygging</span>
-      <h1 style="margin-top:12px">Læringsplattformen</h1>
-      <p class="lead">Her kommer kurs, leksjoner og oppgaver. Denne siden er en inngang og plassholder til vi har bestemt hva plattformen skal inneholde.</p>
-      <div class="steps">
-        <div class="step"><b>Kurs</b>Samlinger av leksjoner om ett tema, med tydelig start og slutt.</div>
-        <div class="step"><b>Leksjoner</b>Korte tekster, bilder eller video du kan ta i ditt eget tempo.</div>
-        <div class="step"><b>Oppgaver</b>Quiz og øvelser som viser hva du har lært.</div>
-        <div class="step"><b>Fremgang</b>Oversikt over hvor langt du har kommet i hvert kurs.</div>
-      </div>
-      <p class="note">Forslag til innhold, ikke bestemt ennå.</p>
-      <a class="btn ghost" href="#hjem">Tilbake til dashbordet</a>
+    <div class="wrap" id="l-meny">
+      <h1>Læringsplattformen</h1>
+      <p class="lead">Velg et fag. Hvert fag samler leksjoner, oppgaver og notater på ett sted.</p>
+      <div class="fagrutenett" id="fagliste"></div>
+      <p class="note">Flere fag kan legges til når du vil. Si fra hvilket fag du vil ha, så lager jeg det.</p>
+      <a class="btn ghost" href="#hjem" style="margin-top:12px">Tilbake til dashbordet</a>
+    </div>
+    <div class="wrap" id="l-fag" hidden>
+      <a class="tilbake" href="#laering">‹ Alle fag</a>
+      <div class="faghode"><span id="fag-ikon"></span><h1 id="fag-navn" style="margin:0"></h1></div>
+      <p class="lead" id="fag-tekst"></p>
+      <div class="chips" id="fag-filter" role="group" aria-label="Vis innhold"></div>
+      <div class="retter" id="fag-innhold"></div>
     </div>
   </section>
   <section class="view band" id="v-middag" hidden>
@@ -197,8 +207,8 @@ footer .wm{font-size:24px}
   // Legg til nye seksjoner her. Hver seksjon får et menypunkt og en flis på dashbordet.
   // id: små bokstaver, tall og bindestrek. stor:true gir en dobbelt bred flis. klar:false viser en ledig plass.
   const seksjoner = [
-    { id: 'laering', navn: 'Læring', tittel: 'Læringsplattform', tekst: 'Kurs, leksjoner og oppgaver, samlet på ett sted.', ikon: 'bok', klar: true, stor: true,
-      linjer: [['Kurs', 'Kommer snart'], ['Leksjoner', 'Kommer snart'], ['Oppgaver', 'Kommer snart']] },
+    { id: 'laering', navn: 'Læring', tittel: 'Læringsplattform', tekst: 'Leksjoner og oppgaver, sortert etter fag.', ikon: 'bok', klar: true, stor: true,
+      linjer: [['Fysikk', 'Åpne fag'], ['Matematikk', 'Åpne fag'], ['Kjemi', 'Åpne fag']] },
     { id: 'middag', navn: 'Middag', tittel: 'Middag og tilbud', tekst: 'Middagstips og snarveier til ukens kundeaviser.', ikon: 'gryte', klar: true,
       linjer: [['Middagstips', 'Få et forslag'], ['Tilbud', 'Kundeaviser']] },
     { id: 'ledig-2', tittel: 'Ledig plass', tekst: 'Til neste seksjon.', ikon: 'pluss', klar: false },
@@ -300,9 +310,59 @@ footer .wm{font-size:24px}
   document.getElementById('t-uke').textContent = tilbud.length ? tilbudUke : 'Ingen tilbud lagt inn denne uken ennå. Se kundeavisene over.';
   document.getElementById('tilbudliste').innerHTML = tilbud.map(([v, b, p]) => `<li>${v}<span>${b}</span><b>${p}</b></li>`).join('');
 
+  // ---------- Læringsplattform ----------
+  // Fag: legg til et nytt fag ved å kopiere en linje. id: små bokstaver uten æøå.
+  // innhold: [type, tittel, tekst]. type: leksjon, oppgave eller notat.
+  const fag = [
+    { id: 'fysikk', navn: 'Fysikk', ikon: 'atom', tekst: 'Krefter, energi, bevegelse, elektrisitet og lys.',
+      innhold: [] },
+    { id: 'matematikk', navn: 'Matematikk', ikon: 'matte', tekst: 'Tall, algebra, funksjoner, geometri og sannsynlighet.',
+      innhold: [] },
+    { id: 'kjemi', navn: 'Kjemi', ikon: 'kolbe', tekst: 'Stoffer, reaksjoner, atomer og det periodiske systemet.',
+      innhold: [] }
+  ];
+  const fagIkoner = {
+    atom: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="var(--cor)" stroke-width="2.5"><ellipse cx="24" cy="24" rx="19" ry="7.5"/><ellipse cx="24" cy="24" rx="19" ry="7.5" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7.5" transform="rotate(-60 24 24)"/></g><circle cx="24" cy="24" r="4.5" fill="var(--cor)"/></svg>',
+    matte: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="10" fill="var(--sky)"/><path d="M14 17h8M18 13v8M27 17h8M14 31l6 6M20 31l-6 6M27 31h8M27 36h8" stroke="var(--cor)" stroke-width="3" stroke-linecap="round"/></svg>',
+    kolbe: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 6h10M20 6v12L9 38a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L28 18V6" fill="none" stroke="var(--cor)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 30h20l4 8a2 2 0 0 1-2 3H12a2 2 0 0 1-2-3z" fill="var(--sky)"/><circle cx="21" cy="35" r="2" fill="var(--cor)"/><circle cx="28" cy="32" r="1.5" fill="var(--cor)"/></svg>'
+  };
+  const innholdTyper = [['alle', 'Alt'], ['leksjon', 'Leksjoner'], ['oppgave', 'Oppgaver'], ['notat', 'Notater']];
+  const typeNavn = { leksjon: 'Leksjon', oppgave: 'Oppgave', notat: 'Notat' };
+  const antall = f => f.innhold.length ? f.innhold.length + ' ting' : 'Tomt ennå';
+  document.getElementById('fagliste').innerHTML = fag.map(f =>
+    `<a class="fagkort" href="#laering/${f.id}">${fagIkoner[f.ikon] || ''}<h3>${f.navn}</h3><p>${f.tekst}</p><span class="go">${antall(f)} · Åpne</span></a>`).join('');
+
+  let fagValgt = null, fagType = 'alle';
+  const fagFilter = document.getElementById('fag-filter');
+  fagFilter.innerHTML = innholdTyper.map(([k, t]) => `<button class="chip" type="button" data-k="${k}">${t}</button>`).join('');
+  const visFagInnhold = () => {
+    fagFilter.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === fagType));
+    const liste = fagValgt.innhold.filter(([t]) => fagType === 'alle' || t === fagType);
+    document.getElementById('fag-innhold').innerHTML = liste.length
+      ? liste.map(([t, tit, txt]) => `<div class="rett"><small style="margin:0 0 6px">${typeNavn[t] || t}</small><h4>${tit}</h4><p>${txt}</p></div>`).join('')
+      : `<div class="tom">Ingen ${fagType === 'alle' ? 'innhold' : (innholdTyper.find(x => x[0] === fagType)[1]).toLowerCase()} i ${fagValgt.navn.toLowerCase()} ennå. Si fra hva du vil lære, så legger jeg det inn her.</div>`;
+  };
+  fagFilter.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    fagType = b.dataset.k; visFagInnhold();
+  });
+  const visFag = id => {
+    fagValgt = fag.find(f => f.id === id) || null;
+    document.getElementById('l-meny').hidden = !!fagValgt;
+    document.getElementById('l-fag').hidden = !fagValgt;
+    if (!fagValgt) return;
+    fagType = 'alle';
+    document.getElementById('fag-ikon').innerHTML = fagIkoner[fagValgt.ikon] || '';
+    document.getElementById('fag-navn').textContent = fagValgt.navn;
+    document.getElementById('fag-tekst').textContent = fagValgt.tekst;
+    visFagInnhold();
+  };
+
   const vis = () => {
     const h = location.hash.slice(1);
-    const side = h === 'tilbud' ? 'middag' : klare.some(s => s.id === h) ? h : 'hjem';
+    const [forste, under] = h.split('/');
+    const side = forste === 'tilbud' ? 'middag' : klare.some(s => s.id === forste) ? forste : 'hjem';
+    if (side === 'laering') visFag(under);
     document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + side);
     meny.querySelectorAll('a').forEach(a => {
       if (a.getAttribute('href') === '#' + side) a.setAttribute('aria-current', 'page');
