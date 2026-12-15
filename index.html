@@ -76,7 +76,7 @@ a.tile:hover{border-color:var(--cor)}
 .rett p{margin:0;color:var(--soft);font-size:15px}
 .rett small{display:block;margin-top:8px;font-weight:600;color:var(--cor3)}
 .uke{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
-.uke li{display:flex;gap:12px;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.uke>li{display:flex;gap:12px;padding:10px 12px;border-radius:12px;background:var(--panel)}
 .uke b{min-width:5.5em}
 .butikker{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;margin:12px 0 24px}
 .butikker a{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:600;text-decoration:none;text-align:center}
@@ -95,6 +95,28 @@ a.tile:hover{border-color:var(--cor)}
 .tilbake{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--cor3);text-decoration:none}
 .tom{background:transparent;border:2px dashed var(--line);border-radius:16px;padding:22px;color:var(--soft);grid-column:1/-1}
 hr.skille{border:0;border-top:1px solid var(--line);margin:36px 0}
+.verktoy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:16px 0 28px}
+.pers{display:flex;align-items:center;gap:10px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:4px}
+.pers span{min-width:6.5em;text-align:center}
+.liten{min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.liten.rund{padding:0;font-size:22px;line-height:1}
+.liten[aria-pressed=true]{background:var(--cor);border-color:var(--cor);color:#fff}
+.liten:disabled{opacity:.4;cursor:default}
+.uke>li{align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.uke>li.laast{outline:2px solid var(--cor)}
+.uke .dag{display:flex;gap:12px;flex:1 1 220px}
+.uke .knapper{display:flex;gap:6px}
+details summary{cursor:pointer;font-weight:600}
+.rett details{margin-top:10px}.rett summary{font-size:15px;color:var(--cor3)}
+.ingr{margin:6px 0 0;padding-left:18px;font-size:15px}.ingr span{font-weight:600}
+.handle{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.handle label{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 12px;border-radius:12px;background:var(--panel);cursor:pointer}
+.handle input{width:24px;height:24px;accent-color:var(--cor);flex:none}
+.handle b{font-weight:600}
+.handle input:checked+span{text-decoration:line-through;color:var(--soft)}
+.alle{margin:18px 0 8px}.alle>summary{font:600 22px/1.3 Fraunces,Georgia,serif;min-height:44px;display:list-item}
+.legg{display:flex;gap:8px;margin-top:12px}
+.legg input{flex:1;min-height:48px;padding:0 16px;border-radius:24px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:16px Figtree,system-ui,sans-serif}
 footer{background:var(--ink);color:var(--bg)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 footer .wm{font-size:24px}
@@ -166,20 +188,53 @@ footer .wm{font-size:24px}
       <h1>Middag og tilbud</h1>
       <p class="lead">Middagstips når du ikke vet hva du skal lage, og snarveier til ukens kundeaviser i butikkene.</p>
 
-      <h2>Hva skal vi ha til middag?</h2>
-      <div class="chips" id="filter" role="group" aria-label="Velg type middag"></div>
+      <div class="verktoy">
+        <div class="chips" id="filter" role="group" aria-label="Velg type middag" style="margin:0"></div>
+        <div class="pers" role="group" aria-label="Antall personer">
+          <button type="button" class="liten rund" data-pers="-1" aria-label="Færre personer">−</button>
+          <span id="pers" aria-live="polite"></span>
+          <button type="button" class="liten rund" data-pers="1" aria-label="Flere personer">+</button>
+        </div>
+      </div>
+
+      <h2>Ukemeny</h2>
+      <div class="forslag">
+        <p id="uke-tom">Trykk på knappen, så får du en middag for hver dag i uken. Lås rettene du liker, og bytt ut resten.</p>
+        <div id="uke-innhold" hidden>
+          <ul class="uke" id="ukeliste"></ul>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn" type="button" id="f-uke">Lag ukemeny</button>
+        </div>
+        <p class="note" style="margin:10px 0 0">Menyen og handlelisten huskes på denne enheten til neste gang.</p>
+      </div>
+
+      <h2>Handleliste</h2>
+      <div class="forslag">
+        <p class="note" id="handle-status" style="margin:0 0 10px"></p>
+        <ul class="handle" id="handleliste"></ul>
+        <form id="h-legg" class="legg">
+          <input id="h-vare" type="text" placeholder="Legg til egen vare, f.eks. melk" aria-label="Egen vare" autocomplete="off">
+          <button class="btn" type="submit">Legg til</button>
+        </form>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn ghost" type="button" id="h-nullstill">Fjern alle kryss</button>
+          <button class="btn ghost" type="button" id="h-fjern">Slett avkryssede egne varer</button>
+          <button class="btn ghost" type="button" id="f-uke2">Ny ukemeny</button>
+        </div>
+      </div>
+
+      <h2>Trenger du bare ett forslag?</h2>
       <div class="forslag" aria-live="polite">
         <span class="tag">Forslag</span>
         <h3 id="f-navn" style="margin-top:10px"></h3>
         <p id="f-tekst"></p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn" type="button" id="f-ny">Gi meg et nytt forslag</button>
-          <button class="btn ghost" type="button" id="f-uke">Lag ukesmeny</button>
-        </div>
-        <ul class="uke" id="ukeliste" hidden></ul>
+        <button class="btn" type="button" id="f-ny">Gi meg et nytt forslag</button>
       </div>
-      <h3>Alle middagstipsene</h3>
-      <div class="retter" id="retter"></div>
+      <details class="alle">
+        <summary>Se alle middagstipsene (<span id="antall-retter"></span>)</summary>
+        <div class="retter" id="retter" style="margin-top:14px"></div>
+      </details>
 
       <hr class="skille">
 
@@ -235,26 +290,60 @@ footer .wm{font-size:24px}
   ).join(''));
 
   // ---------- Middag og tilbud ----------
-  // Middagstips: legg til flere linjer her. type: rask, fisk, kylling, kjott, vegetar.
+  // Middagstips: alle mengder er for 4 personer. Legg til flere linjer her.
+  // type: rask, fisk, kylling, kjott, vegetar. i: ingredienser skilt med semikolon (mengde, enhet, vare).
   const middager = [
-    { navn: 'Fiskegrateng', type: ['fisk'], tid: '45 min', tekst: 'Kokt fisk og makaroni i hvit saus, toppet med ost og brødsmuler. Server med revne gulrøtter.' },
-    { navn: 'Laks i ovn med poteter og brokkoli', type: ['fisk', 'rask'], tid: '30 min', tekst: 'Laks med sitron og dill i ovnen i 15 minutter, ved siden av kokte poteter.' },
-    { navn: 'Fiskekaker med løk', type: ['fisk', 'rask'], tid: '25 min', tekst: 'Stekte fiskekaker, brun løk, kokte poteter og råkost.' },
-    { navn: 'Tacofredag', type: ['kjott', 'rask'], tid: '25 min', tekst: 'Kjøttdeig eller kylling med krydder, lefser eller skjell og masse grønnsaker.' },
-    { navn: 'Kjøttkaker i brun saus', type: ['kjott'], tid: '50 min', tekst: 'Hjemmelagde kjøttkaker, brun saus, kokte poteter, ertestuing og tyttebær.' },
-    { navn: 'Spaghetti bolognese', type: ['kjott', 'rask'], tid: '30 min', tekst: 'Kjøttdeig i tomatsaus med løk og gulrot. Lag dobbel porsjon og frys resten.' },
-    { navn: 'Pølse- og potetgryte', type: ['kjott', 'rask'], tid: '30 min', tekst: 'Pølser, poteter, paprika og løk i tomatsaus. Billig og mettende.' },
-    { navn: 'Kyllinggryte med ris', type: ['kylling'], tid: '35 min', tekst: 'Kyllingfilet, paprika og kokosmelk med karri. Server med ris.' },
-    { navn: 'Ovnsbakt kyllinglår', type: ['kylling'], tid: '50 min', tekst: 'Kyllinglår, poteter og rotgrønnsaker på samme brett. Lite oppvask.' },
-    { navn: 'Kyllingwok', type: ['kylling', 'rask'], tid: '20 min', tekst: 'Kylling, wokgrønnsaker og nudler med soya og litt chili.' },
-    { navn: 'Pannekaker med bacon', type: ['rask'], tid: '30 min', tekst: 'Klassiske pannekaker, sprøstekt bacon og blåbærsyltetøy.' },
-    { navn: 'Omelett med grønnsaker', type: ['vegetar', 'rask'], tid: '15 min', tekst: 'Egg, ost og det du har av grønnsaker. Server med grovbrød.' },
-    { navn: 'Linsesuppe', type: ['vegetar'], tid: '40 min', tekst: 'Røde linser, tomat, gulrot og spisskummen. Godt med brød ved siden av.' },
-    { navn: 'Pasta med pesto og cherrytomater', type: ['vegetar', 'rask'], tid: '15 min', tekst: 'Pasta, grønn pesto, tomater og revet parmesan.' },
-    { navn: 'Hjemmelaget pizza', type: ['vegetar'], tid: '60 min', tekst: 'Enkel gjærdeig med tomatsaus, ost og favorittfyll.' },
-    { navn: 'Fårikål', type: ['kjott'], tid: '2–3 timer', tekst: 'Lam og kål i lag med hel pepper. Perfekt på en kald søndag.' }
+    { navn: 'Fiskegrateng', type: ['fisk'], tid: '45 min', tekst: 'Fisk og makaroni i hvit saus, toppet med ost og brødsmuler. Server med revne gulrøtter.', i: '600 g torsk; 200 g makaroni; 6 dl melk; 50 g smør; 0.5 dl hvetemel; 150 g revet ost; 3 ss griljermel; 4 stk gulrot' },
+    { navn: 'Laks i ovn med poteter og brokkoli', type: ['fisk', 'rask'], tid: '30 min', tekst: 'Laks med sitron og dill i ovnen i 15 minutter, ved siden av kokte poteter.', i: '600 g laksefilet; 800 g poteter; 1 stk brokkoli; 1 stk sitron; 1 bunt dill' },
+    { navn: 'Fiskekaker med løk', type: ['fisk', 'rask'], tid: '25 min', tekst: 'Stekte fiskekaker, brun løk, kokte poteter og råkost.', i: '600 g fiskekaker; 2 stk løk; 800 g poteter; 4 stk gulrot; 1 stk kålhode' },
+    { navn: 'Torsk med bacon og poteter', type: ['fisk'], tid: '35 min', tekst: 'Kokt eller ovnsbakt torsk med sprø bacon, smeltet smør og poteter.', i: '700 g torsk; 150 g bacon; 800 g poteter; 100 g smør; 4 stk gulrot' },
+    { navn: 'Fiskesuppe', type: ['fisk'], tid: '40 min', tekst: 'Kremet suppe med laks, torsk og grønnsaker. Server med godt brød.', i: '300 g laksefilet; 300 g torsk; 2 stk gulrot; 1 stk purre; 2 stk poteter; 3 dl matfløte; 1 l fiskekraft; 1 stk brød' },
+    { navn: 'Fish tacos', type: ['fisk', 'rask'], tid: '25 min', tekst: 'Panert hvit fisk i små tortillas med kålsalat, lime og rømmedressing.', i: '600 g torsk; 1 pk små tortillas; 1 stk kålhode; 2 stk lime; 3 dl rømme; 1 pk tacokrydder' },
+    { navn: 'Pasta med laks og spinat', type: ['fisk', 'rask'], tid: '20 min', tekst: 'Pasta i kremet saus med laksebiter, spinat og sitron.', i: '400 g pasta; 400 g laksefilet; 100 g spinat; 3 dl matfløte; 1 stk sitron' },
+    { navn: 'Sei i ovn med tomat og oliven', type: ['fisk'], tid: '30 min', tekst: 'Seifilet bakt på et lag med tomater, løk og oliven. Server med ris.', i: '700 g seifilet; 1 boks hakkede tomater; 1 stk løk; 1 pk oliven; 3 dl ris' },
+    { navn: 'Reker og loff', type: ['fisk', 'rask'], tid: '10 min', tekst: 'Fredagskos med ferske reker, loff, majones og sitron.', i: '1.5 kg reker; 1 stk loff; 1 tube majones; 2 stk sitron' },
+    { navn: 'Laksewok med nudler', type: ['fisk', 'rask'], tid: '20 min', tekst: 'Laksebiter, wokgrønnsaker og nudler med soya og ingefær.', i: '500 g laksefilet; 1 pose wokgrønnsaker; 250 g nudler; 1 dl soyasaus; 1 stk ingefær' },
+    { navn: 'Tacofredag', type: ['kjott', 'rask'], tid: '25 min', tekst: 'Kjøttdeig med krydder, lefser eller skjell og masse grønnsaker.', i: '500 g kjøttdeig; 1 pk tacokrydder; 1 pk tortillas; 1 stk isbergsalat; 2 stk tomat; 1 stk agurk; 1 boks mais; 3 dl rømme; 150 g revet ost' },
+    { navn: 'Kjøttkaker i brun saus', type: ['kjott'], tid: '50 min', tekst: 'Hjemmelagde kjøttkaker, brun saus, kokte poteter, ertestuing og tyttebær.', i: '600 g kjøttdeig; 1 stk løk; 1 stk egg; 800 g poteter; 1 pose erter; 1 pk brun saus; 1 glass tyttebærsyltetøy' },
+    { navn: 'Spaghetti bolognese', type: ['kjott', 'rask'], tid: '30 min', tekst: 'Kjøttdeig i tomatsaus med løk og gulrot. Lag dobbel porsjon og frys resten.', i: '500 g kjøttdeig; 400 g spaghetti; 2 boks hakkede tomater; 1 stk løk; 2 stk gulrot; 2 fedd hvitløk; 100 g parmesan' },
+    { navn: 'Pølse- og potetgryte', type: ['kjott', 'rask'], tid: '30 min', tekst: 'Pølser, poteter, paprika og løk i tomatsaus. Billig og mettende.', i: '600 g pølser; 800 g poteter; 2 stk paprika; 1 stk løk; 2 boks hakkede tomater' },
+    { navn: 'Fårikål', type: ['kjott'], tid: '2–3 timer', tekst: 'Lam og kål i lag med hel pepper. Perfekt på en kald søndag.', i: '1.5 kg fårikålkjøtt; 1.5 kg kål; 2 ss hel pepper; 1 kg poteter' },
+    { navn: 'Lasagne', type: ['kjott'], tid: '75 min', tekst: 'Kjøttsaus og hvit saus lagvis med lasagneplater og ost på toppen.', i: '500 g kjøttdeig; 1 pk lasagneplater; 2 boks hakkede tomater; 1 stk løk; 6 dl melk; 50 g smør; 0.5 dl hvetemel; 200 g revet ost' },
+    { navn: 'Hamburgere', type: ['kjott', 'rask'], tid: '25 min', tekst: 'Hjemmelagde burgere med brød, salat, tomat, ost og pommes frites.', i: '600 g kjøttdeig; 4 stk hamburgerbrød; 1 stk isbergsalat; 2 stk tomat; 4 skive ost; 750 g pommes frites; 1 stk rødløk' },
+    { navn: 'Chili con carne', type: ['kjott'], tid: '45 min', tekst: 'Kjøttdeig, bønner og tomat med chili. Server med ris og rømme.', i: '500 g kjøttdeig; 2 boks kidneybønner; 2 boks hakkede tomater; 1 stk løk; 1 stk paprika; 3 dl ris; 3 dl rømme' },
+    { navn: 'Svinekoteletter med grønnsaker', type: ['kjott', 'rask'], tid: '30 min', tekst: 'Stekte koteletter, poteter og brokkoli med kryddersmør.', i: '4 stk svinekoteletter; 800 g poteter; 1 stk brokkoli; 50 g smør' },
+    { navn: 'Pytt i panne', type: ['kjott', 'rask'], tid: '20 min', tekst: 'Terninger av poteter og kjøtt stekt sprøtt, med speilegg og rødbeter.', i: '1 kg pytt i panne; 4 stk egg; 1 glass syltede rødbeter' },
+    { navn: 'Kjøttsuppe', type: ['kjott'], tid: '2 timer', tekst: 'Klassisk suppe med høyrygg, rotgrønnsaker og poteter.', i: '1 kg høyrygg; 3 stk gulrot; 1 stk kålrot; 1 stk purre; 600 g poteter' },
+    { navn: 'Raspeballer', type: ['kjott'], tid: '90 min', tekst: 'Komler med salt kjøtt, kålrotstappe, smeltet smør og bacon.', i: '1.5 kg poteter; 300 g byggmel; 500 g saltkjøtt; 200 g bacon; 1 stk kålrot; 100 g smør' },
+    { navn: 'Ovnsbakt svinefilet', type: ['kjott'], tid: '50 min', tekst: 'Svinefilet med honning og sennep, ovnspoteter og salat.', i: '700 g svinefilet; 1 kg poteter; 2 ss honning; 2 ss sennep; 1 pose salat' },
+    { navn: 'Biff med bearnaise', type: ['kjott'], tid: '30 min', tekst: 'Stekt biff, bearnaisesaus, pommes frites og grønne bønner. Til helgen.', i: '700 g biff; 1 pk bearnaisesaus; 750 g pommes frites; 300 g aspargesbønner' },
+    { navn: 'Kebab i pita', type: ['kjott', 'rask'], tid: '20 min', tekst: 'Kebabkjøtt i pitabrød med salat og hvitløksdressing.', i: '600 g kebabkjøtt; 8 stk pitabrød; 1 stk isbergsalat; 2 stk tomat; 1 stk agurk; 3 dl kebabdressing' },
+    { navn: 'Pølser i lompe', type: ['kjott', 'rask'], tid: '15 min', tekst: 'Grillpølser eller wienerpølser med lomper, sennep, ketchup og sprøstekt løk.', i: '12 stk pølser; 1 pk lomper; 1 pk sprøstekt løk' },
+    { navn: 'Kyllinggryte med ris', type: ['kylling'], tid: '35 min', tekst: 'Kyllingfilet, paprika og kokosmelk med karri. Server med ris.', i: '600 g kyllingfilet; 2 stk paprika; 1 stk løk; 1 boks kokosmelk; 2 ss karri; 3 dl ris' },
+    { navn: 'Ovnsbakt kyllinglår', type: ['kylling'], tid: '50 min', tekst: 'Kyllinglår, poteter og rotgrønnsaker på samme brett. Lite oppvask.', i: '1.2 kg kyllinglår; 800 g poteter; 3 stk gulrot; 1 stk rødløk' },
+    { navn: 'Kyllingwok', type: ['kylling', 'rask'], tid: '20 min', tekst: 'Kylling, wokgrønnsaker og nudler med soya og litt chili.', i: '500 g kyllingfilet; 1 pose wokgrønnsaker; 250 g nudler; 1 dl soyasaus' },
+    { navn: 'Kyllingtaco', type: ['kylling', 'rask'], tid: '25 min', tekst: 'Som taco, men med kylling. Lettere og like populært.', i: '500 g kyllingfilet; 1 pk tacokrydder; 1 pk tortillas; 1 stk isbergsalat; 2 stk tomat; 1 stk avokado; 3 dl rømme; 150 g revet ost' },
+    { navn: 'Kremet kyllingpasta', type: ['kylling', 'rask'], tid: '25 min', tekst: 'Pasta med kylling, sopp og soltørkede tomater i fløtesaus.', i: '400 g pasta; 500 g kyllingfilet; 250 g sjampinjong; 3 dl matfløte; 1 glass soltørkede tomater' },
+    { navn: 'Hel kylling i ovn', type: ['kylling'], tid: '90 min', tekst: 'Grillkrydret hel kylling med ovnspoteter og salat. Lag kraft av restene.', i: '1 stk hel kylling; 1 kg poteter; 1 pose salat; 1 stk sitron' },
+    { navn: 'Kyllingsuppe', type: ['kylling'], tid: '40 min', tekst: 'Klar suppe med kylling, nudler og grønnsaker. God når noen er forkjølet.', i: '400 g kyllingfilet; 2 stk gulrot; 1 stk purre; 150 g nudler; 1.5 l kyllingkraft' },
+    { navn: 'Butter chicken', type: ['kylling'], tid: '40 min', tekst: 'Indisk kylling i mild tomat- og fløtesaus. Server med ris og naan.', i: '600 g kyllingfilet; 1 boks hakkede tomater; 2 dl matfløte; 1 pk tikka masala-krydder; 3 dl ris; 4 stk naanbrød' },
+    { navn: 'Kyllingsalat med bacon', type: ['kylling', 'rask'], tid: '20 min', tekst: 'Stekt kylling, sprø bacon, salat, krutonger og dressing.', i: '500 g kyllingfilet; 150 g bacon; 2 pose salat; 1 stk agurk; 200 g cherrytomater; 1 pk krutonger; 1 flaske dressing' },
+    { navn: 'Kylling i pita', type: ['kylling', 'rask'], tid: '20 min', tekst: 'Krydret kyllingstrimler i pitabrød med salat og tzatziki.', i: '500 g kyllingfilet; 8 stk pitabrød; 1 stk isbergsalat; 1 stk agurk; 3 dl tzatziki' },
+    { navn: 'Kyllingnuggets med potetbåter', type: ['kylling'], tid: '40 min', tekst: 'Panerte kyllingbiter fra ovnen og potetbåter. Barna elsker det.', i: '600 g kyllingfilet; 2 stk egg; 2 dl griljermel; 1 kg poteter; 4 stk gulrot' },
+    { navn: 'Pannekaker med bacon', type: ['rask'], tid: '30 min', tekst: 'Klassiske pannekaker, sprøstekt bacon og blåbærsyltetøy.', i: '3 dl hvetemel; 6 dl melk; 4 stk egg; 200 g bacon; 1 glass blåbærsyltetøy' },
+    { navn: 'Omelett med grønnsaker', type: ['vegetar', 'rask'], tid: '15 min', tekst: 'Egg, ost og det du har av grønnsaker. Server med grovbrød.', i: '8 stk egg; 1 stk paprika; 100 g spinat; 100 g revet ost; 1 stk grovbrød' },
+    { navn: 'Linsesuppe', type: ['vegetar'], tid: '40 min', tekst: 'Røde linser, tomat, gulrot og spisskummen. Godt med brød ved siden av.', i: '3 dl røde linser; 1 boks hakkede tomater; 2 stk gulrot; 1 stk løk; 1 l grønnsakskraft; 1 stk brød' },
+    { navn: 'Pasta med pesto og cherrytomater', type: ['vegetar', 'rask'], tid: '15 min', tekst: 'Pasta, grønn pesto, tomater og revet parmesan.', i: '400 g pasta; 1 glass pesto; 250 g cherrytomater; 100 g parmesan' },
+    { navn: 'Hjemmelaget pizza', type: ['vegetar'], tid: '60 min', tekst: 'Enkel gjærdeig med tomatsaus, ost og favorittfyll.', i: '500 g hvetemel; 1 pk tørrgjær; 1 boks pizzasaus; 300 g revet ost; 1 stk paprika; 250 g sjampinjong' },
+    { navn: 'Grønnsakslasagne', type: ['vegetar'], tid: '70 min', tekst: 'Lasagne med squash, aubergine, spinat og tomatsaus.', i: '1 pk lasagneplater; 1 stk squash; 1 stk aubergine; 100 g spinat; 2 boks hakkede tomater; 6 dl melk; 50 g smør; 0.5 dl hvetemel; 200 g revet ost' },
+    { navn: 'Bønnechili', type: ['vegetar'], tid: '40 min', tekst: 'Chili med tre typer bønner, mais og paprika. Server med ris og rømme.', i: '2 boks kidneybønner; 1 boks svarte bønner; 1 boks mais; 2 boks hakkede tomater; 1 stk paprika; 1 stk løk; 3 dl ris; 3 dl rømme' },
+    { navn: 'Tomatsuppe med egg', type: ['vegetar', 'rask'], tid: '20 min', tekst: 'Rask tomatsuppe med makaroni og kokte egg.', i: '2 boks hakkede tomater; 1 l grønnsakskraft; 100 g makaroni; 4 stk egg; 1 dl matfløte' },
+    { navn: 'Grønnsakscurry', type: ['vegetar'], tid: '35 min', tekst: 'Kikerter, søtpotet og spinat i kokoskarri. Server med ris.', i: '2 boks kikerter; 1 stk søtpotet; 100 g spinat; 1 boks kokosmelk; 2 ss karri; 3 dl ris' },
+    { navn: 'Halloumi med couscous', type: ['vegetar', 'rask'], tid: '20 min', tekst: 'Stekt halloumi med couscous, grønnsaker og yoghurtdressing.', i: '2 pk halloumi; 3 dl couscous; 1 stk agurk; 250 g cherrytomater; 1 stk rødløk; 3 dl yoghurt naturell' },
+    { navn: 'Falafel i pita', type: ['vegetar', 'rask'], tid: '25 min', tekst: 'Falafel fra ovnen i pitabrød med salat og hummus.', i: '1 pk falafel; 8 stk pitabrød; 1 stk isbergsalat; 2 stk tomat; 1 boks hummus' },
+    { navn: 'Risotto med sopp', type: ['vegetar'], tid: '40 min', tekst: 'Kremet risotto med sjampinjong og parmesan.', i: '4 dl risottoris; 400 g sjampinjong; 1 stk løk; 1.2 l grønnsakskraft; 100 g parmesan' },
+    { navn: 'Ovnsbakt søtpotet med fyll', type: ['vegetar'], tid: '50 min', tekst: 'Hele søtpoteter fylt med bønner, mais, ost og rømme.', i: '4 stk søtpotet; 1 boks svarte bønner; 1 boks mais; 150 g revet ost; 3 dl rømme' }
   ];
-  const typer = [['alle', 'Alle'], ['rask', 'Raske'], ['fisk', 'Fisk'], ['kylling', 'Kylling'], ['kjott', 'Kjøtt'], ['vegetar', 'Vegetar']];
 
   // Butikker: lenkene går til butikkenes egne nettsider, der kundeavisen ligger.
   const butikker = [
@@ -275,36 +364,146 @@ footer .wm{font-size:24px}
     // Eksempel: ['Kyllingfilet 1 kg', 'Kiwi', '99 kr'],
   ];
 
+  const typer = [['alle', 'Alle'], ['rask', 'Raske'], ['fisk', 'Fisk'], ['kylling', 'Kylling'], ['kjott', 'Kjøtt'], ['vegetar', 'Vegetar']];
+  const dager = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'];
+
+  // Lagres i nettleseren på denne enheten.
+  const LAGER = 'rosen-middag';
+  let lager = {};
+  try { lager = JSON.parse(localStorage.getItem(LAGER)) || {}; } catch (e) {}
+  const st = { pers: lager.pers || 4, uke: Array.isArray(lager.uke) ? lager.uke : [], kryss: lager.kryss || {}, ekstra: lager.ekstra || [] };
+  const lagre = () => { try { localStorage.setItem(LAGER, JSON.stringify(st)); } catch (e) {} };
+
+  const finn = navn => middager.find(m => m.navn === navn);
+  st.uke = st.uke.filter(d => d && finn(d.navn));
+
+  const les = linje => {
+    const m = linje.trim().match(/^([\d.]+)\s+(\S+)\s+(.+)$/);
+    let [mengde, enhet, vare] = m ? [parseFloat(m[1]), m[2], m[3]] : [1, 'stk', linje.trim()];
+    if (enhet === 'kg') { mengde *= 1000; enhet = 'g'; }
+    if (enhet === 'l') { mengde *= 10; enhet = 'dl'; }
+    return { mengde, enhet, vare };
+  };
+  middager.forEach(m => m.ingr = m.i.split(';').map(les));
+
+  const rund = (x, enhet) => {
+    if (enhet === 'g') return x >= 200 ? Math.round(x / 50) * 50 : Math.max(10, Math.round(x / 10) * 10);
+    if (['dl', 'ss', 'ts'].includes(enhet)) return Math.max(.5, Math.round(x * 2) / 2);
+    if (enhet === 'stk' || enhet === 'fedd' || enhet === 'skive') return Math.max(1, Math.ceil(x - .01));
+    return Math.max(1, Math.round(x - .2)); // pakker, bokser, glass: ikke kjøp for mye
+  };
+  const tekstMengde = (x, enhet) => {
+    if (enhet === 'g' && x >= 1000) return String(Math.round(x / 100) / 10).replace('.', ',') + ' kg';
+    if (enhet === 'dl' && x >= 10) return String(Math.round(x) / 10).replace('.', ',') + ' l';
+    return String(x).replace('.', ',') + ' ' + enhet;
+  };
+  const skaler = ing => tekstMengde(rund(ing.mengde * st.pers / 4, ing.enhet), ing.enhet);
+  const ingListe = m => '<ul class="ingr">' + m.ingr.map(g => `<li><span>${skaler(g)}</span> ${g.vare}</li>`).join('') + '</ul>';
+
   let valgt = 'alle', sist = -1;
   const passer = () => middager.filter(m => valgt === 'alle' || m.type.includes(valgt));
-  const filter = document.getElementById('filter');
+  const $ = id => document.getElementById(id);
+  const filter = $('filter');
   filter.innerHTML = typer.map(([k, t]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === valgt}">${t}</button>`).join('');
+
   const nytt = () => {
     const liste = passer();
     let i = Math.floor(Math.random() * liste.length);
     if (liste.length > 1 && middager.indexOf(liste[i]) === sist) i = (i + 1) % liste.length;
     const m = liste[i]; sist = middager.indexOf(m);
-    document.getElementById('f-navn').textContent = m.navn;
-    document.getElementById('f-tekst').textContent = m.tekst + ' (' + m.tid + ')';
+    $('f-navn').textContent = m.navn;
+    $('f-tekst').textContent = m.tekst + ' (' + m.tid + ')';
   };
   const visRetter = () => {
-    document.getElementById('retter').innerHTML = passer().map(m => `<div class="rett"><h4>${m.navn}</h4><p>${m.tekst}</p><small>${m.tid}</small></div>`).join('');
+    $('antall-retter').textContent = passer().length;
+    $('retter').innerHTML = passer().map(m => `<div class="rett"><h4>${m.navn}</h4><p>${m.tekst}</p><small>${m.tid}</small><details><summary>Ingredienser for ${st.pers}</summary>${ingListe(m)}</details></div>`).join('');
   };
+
+  // Velger en rett som ikke allerede står i ukemenyen, om mulig.
+  const trekk = (unntak) => {
+    const brukt = new Set(st.uke.map(d => d.navn));
+    let pool = passer().filter(m => !brukt.has(m.navn) && m.navn !== unntak);
+    if (!pool.length) pool = passer().filter(m => m.navn !== unntak);
+    if (!pool.length) pool = passer();
+    return pool[Math.floor(Math.random() * pool.length)].navn;
+  };
+  const lagUke = () => {
+    for (let i = 0; i < 7; i++) {
+      if (st.uke[i] && st.uke[i].laast) continue;
+      st.uke[i] = { navn: '', laast: false };
+    }
+    for (let i = 0; i < 7; i++) if (!st.uke[i].navn) st.uke[i].navn = trekk();
+    lagre(); visUke();
+  };
+
+  const visUke = () => {
+    const har = st.uke.length === 7;
+    $('uke-tom').hidden = har;
+    $('uke-innhold').hidden = !har;
+    $('f-uke').textContent = har ? 'Bytt alle som ikke er låst' : 'Lag ukemeny';
+    if (!har) return;
+    $('ukeliste').innerHTML = st.uke.map((d, i) => {
+      const m = finn(d.navn);
+      return `<li class="${d.laast ? 'laast' : ''}"><div class="dag"><b>${dager[i]}</b><details><summary>${m.navn}</summary><p class="note" style="margin:6px 0">${m.tekst} (${m.tid})</p>${ingListe(m)}</details></div>
+        <div class="knapper"><button type="button" class="liten" data-laas="${i}" aria-pressed="${d.laast}">${d.laast ? 'Låst' : 'Lås'}</button><button type="button" class="liten" data-bytt="${i}" ${d.laast ? 'disabled' : ''}>Bytt</button></div></li>`;
+    }).join('');
+    visHandel();
+  };
+
+  const visHandel = () => {
+    const sum = new Map();
+    st.uke.forEach(d => finn(d.navn).ingr.forEach(g => {
+      const k = g.vare + '|' + g.enhet;
+      const x = sum.get(k) || { vare: g.vare, enhet: g.enhet, mengde: 0 };
+      x.mengde += g.mengde * st.pers / 4; sum.set(k, x);
+    }));
+    st.ekstra.forEach(v => sum.set('ekstra|' + v, { vare: v, enhet: '', mengde: 0 }));
+    const rader = [...sum.entries()].sort((a, b) => a[1].vare.localeCompare(b[1].vare, 'nb'));
+    $('handleliste').innerHTML = rader.map(([k, x], n) => `<li><label><input type="checkbox" data-k="${k.replace(/"/g, '')}" ${st.kryss[k] ? 'checked' : ''}><span><b>${x.vare.charAt(0).toUpperCase() + x.vare.slice(1)}</b>${x.enhet ? ' ' + tekstMengde(rund(x.mengde, x.enhet), x.enhet) : ''}</span></label></li>`).join('');
+    const igjen = rader.filter(([k]) => !st.kryss[k]).length;
+    $('handle-status').textContent = igjen ? `${igjen} av ${rader.length} varer igjen å handle` : 'Alt er handlet!';
+  };
+
   filter.addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
     valgt = b.dataset.k;
     filter.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
     nytt(); visRetter();
   });
-  document.getElementById('f-ny').addEventListener('click', nytt);
-  document.getElementById('f-uke').addEventListener('click', () => {
-    const dager = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'];
-    const pool = [...passer()].sort(() => Math.random() - .5);
-    const ul = document.getElementById('ukeliste');
-    ul.innerHTML = dager.map((d, i) => `<li><b>${d}</b>${pool[i % pool.length].navn}</li>`).join('');
-    ul.hidden = false;
+  $('f-ny').addEventListener('click', nytt);
+  $('f-uke').addEventListener('click', lagUke);
+  $('f-uke2').addEventListener('click', lagUke);
+  $('ukeliste').addEventListener('click', e => {
+    const l = e.target.closest('[data-laas]'), b = e.target.closest('[data-bytt]');
+    if (l) { const d = st.uke[l.dataset.laas]; d.laast = !d.laast; }
+    else if (b) { const d = st.uke[b.dataset.bytt]; d.navn = trekk(d.navn); }
+    else return;
+    lagre(); visUke();
   });
-  nytt(); visRetter();
+  $('handleliste').addEventListener('change', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    if (e.target.checked) st.kryss[k] = true; else delete st.kryss[k];
+    lagre(); visHandel();
+  });
+  $('h-nullstill').addEventListener('click', () => { st.kryss = {}; lagre(); visHandel(); });
+  $('h-legg').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('h-vare').value.trim(); if (!v) return;
+    if (!st.ekstra.includes(v)) st.ekstra.push(v);
+    $('h-vare').value = ''; lagre(); visHandel();
+  });
+  $('h-fjern').addEventListener('click', () => {
+    st.ekstra = st.ekstra.filter(v => !st.kryss['ekstra|' + v]);
+    Object.keys(st.kryss).forEach(k => { if (k.startsWith('ekstra|')) delete st.kryss[k]; });
+    lagre(); visHandel();
+  });
+  const visPers = () => { $('pers').textContent = st.pers + (st.pers === 1 ? ' person' : ' personer'); };
+  document.querySelectorAll('[data-pers]').forEach(b => b.addEventListener('click', () => {
+    st.pers = Math.min(12, Math.max(1, st.pers + Number(b.dataset.pers)));
+    lagre(); visPers(); visRetter(); if (st.uke.length === 7) visUke();
+  }));
+
+  visPers(); nytt(); visRetter(); visUke();
 
   document.getElementById('butikker').innerHTML = butikker.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
   document.getElementById('t-uke').textContent = tilbud.length ? tilbudUke : 'Ingen tilbud lagt inn denne uken ennå. Se kundeavisene over.';
