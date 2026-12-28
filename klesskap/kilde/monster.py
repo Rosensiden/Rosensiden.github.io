@@ -27,10 +27,25 @@ def genser(K,P):
         skul=np.array([(sk,-skr),(nb,0)]);und=np.array([br,-skr-ad]);erm=hermite(und,(sk,-skr),((sk-br)*1.0-kr*1.6,ad*.22),(kr*.9,ad*1.15),60);sid=hermite((fb,-L),und,(0,(L-skr-ad)*.9),((br-fb)*.4,(L-skr-ad)*.9),40);return hals,skul,erm,sid
     M=lambda p:np.asarray(p)*[-1,1]
     H,S,E,D=side(hf);Hb,_,Eb,Db=side(hb)
+    rag=g('raglan',None)                   # (foran, bak): så langt fra skulderen møter raglansømmen halsen. None = vanlig isatt erme
+    if rag:
+        def skraa(p0,p1): d=np.asarray(p1)-p0;return hermite(p0,p1,(d[0]*1.30,d[1]*.40),(d[0]*.80,d[1]*1.25),60)
+        def kutt(h,a): l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(h,axis=0),axis=1))];q=np.array([np.interp(a,l,h[:,k]) for k in(0,1)]);return np.r_[[q],h[l>a+1e-4]]
+        H,Hb=kutt(H,rag[0]),kutt(Hb,rag[1]);E,Eb=skraa(E[0],H[0]),skraa(Eb[0],Hb[0])
     dl={};som=[];luk=[]
     pf=lambda fr:(lambda uv:(lambda x,y:np.c_[x,y,K.zf(x,y,fr)])(uv[:,0]*(1 if fr else -1),yH+uv[:,1]))
-    nedre=-L
-    if zip_>0 and not hel:
+    nedre=-L;slaa=g('slaa',0.)
+    if slaa>0:                             # åpen krage: v-hals med en strikket kant på hver side, der den venstre ligger over den høyre nederst
+        ga,yt=g('vtopp',(.083,-.050));vd=g('vdyp',.085);q=slaa/2
+        for _ in range(40): th=np.arctan((ga-q)/vd);q=slaa/(2*np.cos(th))
+        yz=yt-vd;TL,BL,BR,Q,TI=[np.array(a) for a in((ga,yt),(q,yz),(-q,yz),(0,yz+q/np.tan(th)),(ga-2*q,yt))];Hz=hermite((nb,0),TL,(-.001,yt*.8),((ga-nb)*2.2,yt*.9),24)
+        kf=[('fald',[(-fb,-L),(fb,-L)]),('side_v',D),('erm_v',E),('sk_v',S),('hals_v',Hz),('glid_v',[TL,BL]),('glid_b',[BL,BR]),('glid_h',[BR,M(TL)]),('hals_h',M(Hz)[::-1]),('sk_h',M(S)[::-1]),('erm_h',M(E)[::-1]),('side_h',M(D)[::-1])]
+        dl['foran']=dict(kanter=kf,plass=pf(True));fk={k:('foran',k) for k in('hals_v','hals_h','sk_v','sk_h','erm_v','erm_h','side_v','side_h')};fa=[('foran','fald')]
+        for s,m,pk in(('v',1.,[('ytre',BL,TL),('topp',TL,TI),('fri',TI,Q),('under',Q,BR),('bunn',BR,BL)]),('h',-1.,[('ytre',M(TL),BR),('under',BR,Q),('fri',Q,M(TI)),('topp',M(TI),M(TL))])):
+            c_,s_=np.cos(th),np.sin(th)*m;o=BL if m>0 else BR;R=np.array([[c_,-s_],[s_,c_]])      # egne akser, så ribben følger kanten
+            dl['slaa_'+s]=dict(kanter=[(k,(np.array([a,b_])-o)@R.T) for k,a,b_ in pk],plass=(lambda uv,R=R,o=o,f=pf(True):f(uv@R+o)),bov=lambda uv:np.full(len(uv),2.),vekt=lambda uv:np.full(len(uv),g('ribbvekt',1.5)))
+        som+=[(('foran','glid_v'),('slaa_v','ytre')),(('foran','glid_h'),('slaa_h','ytre')),(('foran','glid_b'),('slaa_v','bunn')),(('slaa_v','under'),('slaa_h','under'))]
+    elif zip_>0 and not hel:
         ga=g('apen',gb);i=np.nonzero(H[:,0]<ga)[0][0];Hz=np.r_[H[:i],[[ga,np.interp(-ga,-H[:,0],H[:,1])]]];yz=-hf-zip_      # apen: halve åpningen øverst når splitten er v-formet
         kf=[('fald',[(-fb,-L),(fb,-L)]),('side_v',D),('erm_v',E),('sk_v',S),('hals_v',Hz),('glid_v',[Hz[-1],(gb,yz)]),('glid_b',[(gb,yz),(-gb,yz)]),('glid_h',[(-gb,yz),M(Hz[-1])]),('hals_h',M(Hz)[::-1]),('sk_h',M(S)[::-1]),('erm_h',M(E)[::-1]),('side_h',M(D)[::-1])]
         dl['foran']=dict(kanter=kf,plass=pf(True));luk.append((('foran','glid_v'),('foran','glid_h'),2*gb))
@@ -41,10 +56,10 @@ def genser(K,P):
         dl['foran_h']=dict(kanter=[('fald',[(-fb,-L),(-gb,-L)]),('glid_h',[(-gb,-L),M(Hz[-1])]),('hals_h',M(Hz)[::-1]),('sk_h',M(S)[::-1]),('erm_h',M(E)[::-1]),('side_h',M(D)[::-1])],plass=pf(True))
         luk.append((('foran_v','glid_v'),('foran_h','glid_h'),2*gb));fk={k:('foran_'+k[-1],k) for k in('hals_v','hals_h','sk_v','sk_h','erm_v','erm_h','side_v','side_h')};fa=[('foran_v','fald'),('foran_h','fald')]
     else:
-        dl['foran']=dict(kanter=[('fald',[(-fb,-L),(fb,-L)]),('side_v',D),('erm_v',E),('sk_v',S),('hals',np.r_[H,M(H)[::-1][1:]]),('sk_h',M(S)[::-1]),('erm_h',M(E)[::-1]),('side_h',M(D)[::-1])],plass=pf(True))
+        dl['foran']=dict(kanter=[a for a in[('fald',[(-fb,-L),(fb,-L)]),('side_v',D),('erm_v',E),('sk_v',S),('hals',np.r_[H,M(H)[::-1][1:]]),('sk_h',M(S)[::-1]),('erm_h',M(E)[::-1]),('side_h',M(D)[::-1])] if not(rag and a[0][:2]=='sk')],plass=pf(True))
         fk={k:('foran',k) for k in('hals','sk_v','sk_h','erm_v','erm_h','side_v','side_h')};fa=[('foran','fald')]
-    dl['bak']=dict(kanter=[('fald',[(-fb,-L),(fb,-L)]),('side_h',Db),('erm_h',Eb),('sk_h',S),('hals',np.r_[Hb,M(Hb)[::-1][1:]]),('sk_v',M(S)[::-1]),('erm_v',M(Eb)[::-1]),('side_v',M(Db)[::-1])],plass=pf(False))
-    for s in 'vh': som+=[(fk['side_'+s],('bak','side_'+s)),(fk['sk_'+s],('bak','sk_'+s))]
+    dl['bak']=dict(kanter=[a for a in[('fald',[(-fb,-L),(fb,-L)]),('side_h',Db),('erm_h',Eb),('sk_h',S),('hals',np.r_[Hb,M(Hb)[::-1][1:]]),('sk_v',M(S)[::-1]),('erm_v',M(Eb)[::-1]),('side_v',M(Db)[::-1])] if not(rag and a[0][:2]=='sk')],plass=pf(False))
+    for s in 'vh': som+=[(fk['side_'+s],('bak','side_'+s))]+([] if rag else [(fk['sk_'+s],('bak','sk_'+s))])
     # ---- ermer
     W,wm,Le=P['ermb'],P['ermm'],P['erml'];mal=(lengde(E)+lengde(Eb))/2*g('ermlett',1.)
     def topp(hc,n=60): return hermite((W/2,-hc),(0,0),(-W*.30,hc*.35),(-W*.62,0),n)
@@ -53,7 +68,21 @@ def genser(K,P):
         c=(a+b)/2
         if lengde(topp(c))<mal: a=c
         else: b=c
-    hc=c;T=topp(hc);sid=hermite((wm/2,-Le),(W/2,-hc),(0,(Le-hc)*.7),((W-wm)*.30,(Le-hc)*.8),50);info=dict(hc=hc,ermtopp=T,W=W,Le=Le)
+    hc=c;T=topp(hc)
+    if rag:
+        Ls=float(np.hypot(sk-nb,skr))*g('raglanl',1.);wf,wb=rag[0]*g('raglanb',.92),rag[1]*g('raglanb',.92);lin=lambda w,hc,t:skraa(np.array([W/2,-hc]),np.array([w,t]))
+        a,b=.03,.32
+        for _ in range(40):
+            hc=(a+b)/2
+            if lengde(lin(wb,hc,Ls))<lengde(Eb): a=hc
+            else: b=hc
+        a,b=Ls-.12,Ls+.04
+        for _ in range(40):
+            tf=(a+b)/2
+            if lengde(lin(wf,hc,tf))<lengde(E): a=tf
+            else: b=tf
+        Tr=dict(f=lin(wf,hc,tf),b=lin(wb,hc,Ls));T=Tr['b']
+    sid=hermite((wm/2,-Le),(W/2,-hc),(0,(Le-hc)*.7),((W-wm)*.30,(Le-hc)*.8),50);info=dict(hc=hc,ermtopp=T,W=W,Le=Le)
     ku=np.maximum
     def akse(J,m):                         # punkt og retning s meter ut langs armen
         P0,P1,P2=J;l1=np.linalg.norm(P1-P0);l2=np.linalg.norm(P2-P1);d1,d2=(P1-P0)/l1,(P2-P1)/l2
@@ -64,9 +93,11 @@ def genser(K,P):
         A=akse(J,m);st=np.array([m*sk,yH-skr,.01]);s0=(st-J[0])@nz(J[1]-J[0])+g('erminn',.0)
         def plass(uv,A=A,m=m,s0=s0,cuff=False):
             v=-uv[:,1];w=np.interp(v,[0,hc,Le],[W,W,wm]) if not cuff else np.full(len(uv),wm);fi=uv[:,0]/(w/2)*np.pi;p,d=A(s0+v);up=nz(np.cross(np.array([0,0,1.]),d)*m);r=ku(w/(2*np.pi),.030)*(1.0);r=r[:,None]
+            if rag and not cuff: t=ss(0,1,np.clip(-v/Ls,0,1))[:,None];p=p-up*t*(r-.016)+np.array([0,.014,0])*np.sin(np.pi*np.clip(-v/Ls,0,1))[:,None]   # over skulderen ligger stoffet flatt inn mot halsen
             return p+r*(np.cos(fi)[:,None]*up-m*np.sin(fi)[:,None]*np.array([0,0,1.]))
         # u>0 er bak på venstre erme, foran på høyre
         hoy,ven=('b','f') if s=='v' else ('f','b');T2=T;kt=[('mans',[(-wm/2,-Le),(wm/2,-Le)]),('und_'+hoy,sid),('topp_'+hoy,T2),('topp_'+ven,M(T2)[::-1]),('und_'+ven,M(sid)[::-1])]
+        if rag: th,tv=Tr[hoy],Tr[ven];kt[2:4]=[('topp_'+hoy,th),('hals',[th[-1],M(tv)[-1]]),('topp_'+ven,M(tv)[::-1])]
         n='erme_'+s;dl[n]=dict(kanter=kt,plass=plass);som+=[(fk['erm_'+s],(n,'topp_f')),(('bak','erm_'+s),(n,'topp_b')),((n,'und_b'),(n,'und_f'))]
         rm=g('ribbm',0.)
         if rm>0:                           # mansjett
@@ -98,9 +129,17 @@ def genser(K,P):
         return f
     hh=P['kraget'];kh=g('krymph',.90);kt=g('krympt',kh)
     eg=dict(sx=lambda uv:kh+(kt-kh)*np.clip(uv[:,1]/hh,0,1),bov=lambda uv:np.full(len(uv),g('kragestiv',4.)),vekt=lambda uv:np.full(len(uv),g('ribbvekt',1.5)))
-    if zip_>0 or hel:
+    if slaa>0:
+        kl=[('slaa_v','topp'),('foran','hals_v'),('bak','hals'),('foran','hals_h'),('slaa_h','topp')];l=[lengde(dict(dl[a]['kanter'])[k]) for a,k in kl];S_=np.r_[0,np.cumsum(l)];Lk=S_[-1];sp,sn=g('spiss',0.),g('spissn',0.)
+        dl['krage']=dict(kanter=[(f'b{i+1}',[(S_[i],0),(S_[i+1],0)]) for i in range(5)]+[('ende_h',[(Lk,0),(Lk+sp,hh+sn)]),('topp',[(Lk+sp,hh+sn),(Lk*.72,hh),(Lk*.28,hh),(-sp,hh+sn)]),('ende_v',[(-sp,hh+sn),(0,0)])],plass=ring(kantpkt(kl),l,.93,.30),**eg)
+        som+=[(a,('krage',f'b{i+1}')) for i,a in enumerate(kl)]
+    elif zip_>0 or hel:
         l1=lengde(dict(dl[fk['hals_v'][0]]['kanter'])['hals_v']);l2=lengde(dict(dl['bak']['kanter'])['hals']);Lk=2*l1+l2;sp,sn=g('spiss',0.),g('spissn',0.);q=[('b1',[(0,0),(l1,0)]),('b2',[(l1,0),(l1+l2,0)]),('b3',[(l1+l2,0),(Lk,0)]),('glid_h',[(Lk,0),(Lk+sp,hh+sn)]),('topp',[(Lk+sp,hh+sn),(Lk*.72,hh),(Lk*.28,hh),(-sp,hh+sn)]),('glid_v',[(-sp,hh+sn),(0,0)])]
         dl['krage']=dict(kanter=q,plass=ring(kantpkt([fk['hals_v'],('bak','hals'),fk['hals_h']]),[l1,l2,l1],.93,.30),**eg);som+=[(fk['hals_v'],('krage','b1')),(('bak','hals'),('krage','b2')),(fk['hals_h'],('krage','b3'))];luk.append((('krage','glid_v'),('krage','glid_h'),2*gb))
+    elif rag:
+        kl=[('foran','hals'),('erme_v','hals'),('bak','hals'),('erme_h','hals')];l=[lengde(dict(dl[a]['kanter'])[k]) for a,k in kl];S_=np.r_[0,np.cumsum(l)];Lk=S_[-1]
+        dl['hals_ring']=dict(kanter=[(f'b{i+1}',[(S_[i],0),(S_[i+1],0)]) for i in range(4)]+[('h',[(Lk,0),(Lk,hh)]),('topp',[(Lk,hh),(0,hh)]),('v',[(0,hh),(0,0)])],plass=ring(kantpkt(kl),l,.75,.62),**eg)
+        som+=[(a,('hals_ring',f'b{i+1}')) for i,a in enumerate(kl)]+[(('hals_ring','h'),('hals_ring','v'))]
     else:
         l1=lengde(dict(dl['foran']['kanter'])['hals']);l2=lengde(dict(dl['bak']['kanter'])['hals'])
         for n,l in(('foran',l1),('bak',l2)):

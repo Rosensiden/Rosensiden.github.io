@@ -49,4 +49,9 @@ for mappe, navn, maske in (('chris', 'jeans', (6144, 4608)), ('alex', 'kord', (4
         im.resize(liten, Image.LANCZOS).save(f'{sys.argv[1]}/{navn}-{ut}-2k.webp', quality=q, method=4)
 P
 js
+# Trykket på T-skjorta tegnes i en nettleser (krever playwright). Slett luca-trykk-4k.webp først for å tegne det på nytt
+if [ ! -f "$MAAL/luca-trykk-4k.webp" ]; then
+  mkdir -p skrift; for f in leckerlione/LeckerliOne-Regular:Leckerli pacifico/Pacifico-Regular:Pacifico norican/Norican-Regular:Norican dosis/Dosis%5Bwght%5D:Dosis cabin/Cabin%5Bwdth%2Cwght%5D:Cabin; do curl -sSfL -o "skrift/${f##*:}.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/${f%%:*}.ttf"; done
+  node trykk.js skrift "$MAAL"
+fi
 # Bildene i listen: node bilder.js (krever playwright og pillow). Øk VERSJON i klesskap3d.js og V3D i index.html når noe er endret, så nettleseren henter de nye filene.

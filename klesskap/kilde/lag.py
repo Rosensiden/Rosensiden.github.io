@@ -11,6 +11,16 @@ def nakkemerke(p,D,P,b=.052,h=.019,ned=.016,navn='merke'):
     c=np.array([0,-P['halsb']-ned-h/2]);p.flater();return patch(p,D,navn,'bak',c,b,h,inni=True,loft=.0006)
 def dobbel(p,D,somer,av=.0040,**k):       # tråd på begge sider av en søm
     for d,kn in somer: sting(p,D,d,p.linje(d,kn),av,**k)
+def rull(p,D,somer,r=.0026,kode=1,n=7):
+    """rund vulst langs en søm, som under halsribben"""
+    p.flater()
+    for d,kn in somer:
+        L=res(p.linje(d,kn),.004);t=tang2(L);m=np.c_[-t[:,1],t[:,0]];c=p.UV[p.del_==p.navn.index(d)].mean(0);m*=np.sign(((c-L)*m).sum(1).sum());q,nn,ok=p.paa(d,L+m*r*.9);i=np.nonzero(ok)[0]
+        if len(i)<3: continue
+        f=lambda a:np.stack([np.interp(np.arange(len(L)),i,a[i,k]) for k in range(3)],-1)
+        q,nn=f(q),nz(f(nn));tt=nz(np.gradient(q,axis=0));o=nz(np.cross(tt,nn));l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))];a=np.linspace(-.35,np.pi+.35,n)
+        V=np.stack([q+o*np.cos(k)*r+nn*(np.sin(k)*r*.92-.0004) for k in a],1).reshape(-1,3);N=np.stack([o*np.cos(k)+nn*np.sin(k) for k in a],1).reshape(-1,3);T=np.stack([np.c_[l,k*r+np.zeros(len(l))] for k in a],1).reshape(-1,2);F=grid(len(L),n)
+        C=np.tile([1,1,kode*2/32.+.004,1.],(len(V),1));C[:,3]=np.tile(np.clip(np.abs(np.abs(a-np.pi/2)-np.pi/2-.35)*r/.016,0,1),len(L));D.ny('stoff',V,N,(T+1)/2,vend(V,N,F),C)
 def scuba():
     p,D,P=start('scuba');V=[('ribb_foran_v','v'),('foran_v','glid_v'),('krage','glid_v')];H=[('ribb_foran_h','h'),('foran_h','glid_h'),('krage','glid_h')];lom=[(d,overdel.SLOMME*[m,1]) for d,m in(('foran_v',1),('foran_h',-1))]
     skall(p,D,tykk=.0026,tykkr=.0032,kode=lambda a:{'ribb':1,'mans':1,'krage':2}.get(a.split('_')[0],0),somfri=('ned','topp','glid_v','glid_h',('ribb_foran_v','v'),('ribb_foran_h','h')),ekstra=lom)
@@ -45,13 +55,15 @@ def luca(navn='luca'):
         for a in(.0185,.0215): sting(p,D,'erme_'+s,np.array([(-.3,-e+a),(.3,-e+a)]),0)
     return p,D
 def luca_under(): return luca('luca_under')
-def dressmann():                           # kragen er brettet ned, og splitten har en strikket kant
-    p,D,P=start('dressmann');skall(p,D,tykk=.0030,tykkr=.0038,inn=.105,kode=lambda a:{'ribb':1,'mans':1,'krage':2}.get(a.split('_')[0],0),somfri=('ned','topp','glid_v','glid_h','glid_b'),vrengt=('krage',));nakkemerke(p,D,P);return p,D
+def dressmann():                           # kragen er brettet ned, og v-halsen har en strikket kant der venstre side ligger over høyre
+    p,D,P=start('dressmann');skall(p,D,tykk=.0028,tykkr=.0034,inn=.105,kode=lambda a:{'ribb':1,'mans':1,'krage':2,'slaa':2}.get(a.split('_')[0],0),somfri=('ned','topp','fri','ende_v','ende_h',*[('mans_'+s,k) for s in 'vh' for k in 'vh']),vrengt=('krage',));nakkemerke(p,D,P);return p,D
+def selected():                            # halsribben har en rund vulst under
+    p,D=strikk('selected');rull(p,D,[('foran','hals'),('bak','hals')],r=.0025,kode=2);return p,D
 def strikk(n):
-    p,D,P=start(n);skall(p,D,tykk=P.get('tykk',.0030),tykkr=P.get('tykkr',.0042),kode=lambda a:{'ribb':1,'mans':1,'hals':2,'krage':2}.get(a.split('_')[0],0),somfri=('ned','topp'));nakkemerke(p,D,P);return p,D
+    p,D,P=start(n);skall(p,D,tykk=P.get('tykk',.0030),tykkr=P.get('tykkr',.0042),kode=lambda a:{'ribb':1,'mans':1,'hals':2,'krage':2}.get(a.split('_')[0],0),somfri=('ned','topp',('hals_ring','h'),('hals_ring','v'),*[('mans_'+s,k) for s in 'vh' for k in 'vh']));nakkemerke(p,D,P);return p,D
 if __name__=='__main__':
     for n in sys.argv[1:]:
-        t=time.time();p,D=globals()[n]() if n in('scuba','teddy','ellos','dressmann','luca','luca_under') else strikk(n);A=D.ferdig();skygge(D,navn=[k for k in A if k not in('merke','broderi','tann')],okkl=[k for k in A if k not in('sting','trens','tann')]);skriv(f'raa_{n}.glb',A,tenner=getattr(D,'tenner',None));print(n,{k:len(v['v']) for k,v in A.items()},round(time.time()-t,1),'s')
+        t=time.time();p,D=globals()[n]() if n in('scuba','teddy','ellos','dressmann','selected','luca','luca_under') else strikk(n);A=D.ferdig();skygge(D,navn=[k for k in A if k not in('merke','broderi','tann')],okkl=[k for k in A if k not in('sting','trens','tann')]);skriv(f'raa_{n}.glb',A,tenner=getattr(D,'tenner',None));print(n,{k:len(v['v']) for k,v in A.items()},round(time.time()-t,1),'s')
         if os.environ.get('VIS'):
             fg=dict(stoff=(.62,.55,.48),metall=(.85,.85,.85),loper=(.9,.9,.92),baand=(.4,.36,.32),merke=(.95,.95,.95),broderi=(.1,.1,.1),sting=(.45,.38,.32),trens=(.45,.38,.32));A.pop('tann',0);dd=[(S['v'],S['f'],S['c'][:,:1]*np.array([fg[k]]),S['n']) for k,S in A.items()]
             vis.rad(vis.mange([(dd,dict(az=a,maal=m,hoyde=h,st=(620,560),el=e,ao=0)) for a,m,h,e in((0,(0,1.2,0),.8,5),(0,(0,1.40,.1),.16,10),(10,(0,1.53,.07),.12,20),(0,(0,.90,.1),.12,0))]),f'm_{n}.png')
