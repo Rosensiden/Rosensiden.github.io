@@ -97,7 +97,7 @@ a.tile:hover{border-color:var(--cor)}
 .kl-valg{display:grid;gap:14px;margin:0 0 20px}
 .kl-valg h2{font:600 15px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:0 0 6px}
 .kl-valg .chips{margin:0}
-.kl-antrekk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,26px);margin:0 0 40px}
+.kl-antrekk{scroll-margin-top:90px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,26px);margin:0 0 40px}
 .kl-tegning{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--sky);border-radius:14px;padding:clamp(12px,2vw,22px)}
 .kl-tegning svg{grid-column:span 2;width:100%;height:auto;display:block}
 .kl-tegning svg.stor{grid-column:span 3}
@@ -116,8 +116,13 @@ a.tile:hover{border-color:var(--cor)}
 .kl-lagret .kl-tegning{padding:10px;margin:0 0 12px;grid-template-columns:repeat(5,1fr)}
 .kl-lagret .kl-tegning svg{grid-column:auto}
 .kl-lagret p{margin:0 0 10px}
+.kl-skap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin:0 0 40px}
+.kl-skap article{display:grid;grid-template-columns:minmax(110px,2fr) 3fr;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px}
+.kl-skap svg{width:100%;height:100%;min-height:150px;background:var(--sky);border-radius:14px;padding:8px}
+.kl-skap h3{margin:4px 0 2px}.kl-skap p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.kl-skap a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--cor3)}
 .kl-basis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 12px;margin:0 0 24px}
-@media(max-width:760px){.kl-antrekk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.kl-antrekk{scroll-margin-top:195px;grid-template-columns:minmax(0,1fr)}}
 hr.skille{border:0;border-top:1px solid var(--line);margin:36px 0}
 .verktoy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:16px 0 28px}
 .pers{display:flex;align-items:center;gap:10px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:4px}
@@ -239,10 +244,11 @@ footer .wm{font-size:24px}
         <div><h2 id="kl-l-vaer">Vær</h2><div class="chips" id="kl-vaer" role="group" aria-labelledby="kl-l-vaer"></div></div>
       </div>
 
-      <div class="kl-antrekk">
+      <div class="kl-antrekk" id="kl-antrekk">
         <div class="kl-tegning" id="kl-tegning" aria-hidden="true"></div>
         <div>
-          <h2 id="kl-tittel"></h2>
+          <h2 id="kl-tittel" tabindex="-1" style="outline:0"></h2>
+          <button class="liten" type="button" id="kl-slipp" hidden></button>
           <ul class="kl-deler" id="kl-deler" aria-live="polite"></ul>
           <div class="kl-knapper">
             <button class="btn" type="button" id="kl-ny">Nytt antrekk</button>
@@ -250,6 +256,10 @@ footer .wm{font-size:24px}
           </div>
         </div>
       </div>
+
+      <h2>Mitt klesskap</h2>
+      <p class="lead" style="margin-bottom:14px">Plaggene du eier. Trykk på «Lag antrekk» for å få forslag som bygger på plagget.</p>
+      <div class="kl-skap" id="kl-skap"></div>
 
       <h2 id="kl-stilnavn"></h2>
       <div class="kl-stil" id="kl-stil"></div>
@@ -404,7 +414,7 @@ footer .wm{font-size:24px}
     { id: 'laering', navn: 'Læring', tittel: 'Læringsplattform', tekst: 'Leksjoner og oppgaver, sortert etter fag.', ikon: 'bok', klar: true, stor: true,
       linjer: [['Fysikk', 'Åpne fag'], ['Matematikk', 'Åpne fag'], ['Kjemi', 'Åpne fag']] },
     { id: 'klesstil', navn: 'Klesstil', tittel: 'Klesstil', tekst: 'Antrekk som passer til stilen din, anledningen og været.', ikon: 'henger', klar: true,
-      linjer: [['Antrekk', 'Få et forslag'], ['Basisgarderobe', 'Sjekkliste']] },
+      linjer: [['Antrekk', 'Få et forslag'], ['Mitt klesskap', 'Se plagg'], ['Basisgarderobe', 'Sjekkliste']] },
     { id: 'middag', navn: 'Middag', tittel: 'Middag og tilbud', tekst: 'Middagstips og snarveier til ukens kundeaviser.', ikon: 'gryte', klar: true,
       linjer: [['Middagstips', 'Få et forslag'], ['Tilbud', 'Kundeaviser']] },
     { id: 'ukeplan', navn: 'Ukeplan', tittel: 'Min ukeplan', tekst: 'Timeplanen for studiet, mandag til søndag.', ikon: 'kalender', klar: true,
@@ -729,6 +739,14 @@ footer .wm{font-size:24px}
       p('Lue', 'ekstra', 'lue', 'hverdag tur', 'kjolig kaldt')
     ];
 
+    // Mitt klesskap: plaggene Vemund eier. Legg til nye her. id må være unik og bør ikke endres senere.
+    // plass, form, a, v: som i listen over. farge: en av fargene øverst.
+    const klesskap = [
+      { id: 'jj-12262633', navn: 'Relaxed Fit Jeans', merke: 'Jack & Jones', plass: 'under', form: 'videjeans', farge: 'denim', a: ['hverdag'], v: ['mildt', 'kjolig', 'kaldt'],
+        om: 'Mellomblå, høyt liv og vide ben. 68 % bomull og 32 % resirkulert bomull.', vask: 'Vask på vrangen, maks 30°. Heng til tørk, ikke tørketrommel.',
+        lenke: 'https://www.jackjones.com/nb-no/product/12262633_3561/relaxed-fit-jeans' }
+    ];
+
     const kropp = 'M36 14 20 20C14 24 12 34 6 76l13 3 9-35v42h44V44l9 35 13-3C88 34 86 24 80 20L64 14';
     const strek = d => `<path class="strek" d="${d}"/>`;
     const genser = `<path d="${kropp}C58 23 42 23 36 14z"/>`;
@@ -749,6 +767,7 @@ footer .wm{font-size:24px}
       skall: genser + '<path d="M34 17c0-18 32-18 32 0-4 11-28 11-32 0z"/>' + strek('M50 25v61M28 44l22 6 22-6M33 62l9 11M67 62l-9 11'),
       bukse: bukse + strek('M50 15v24M36 22l-2 60M64 22l2 60'),
       jeans: bukse + strek('M50 15v24M31 27c8 0 11-5 11-12M69 27c-8 0-11-5-11-12M24 86h20M56 86h20'),
+      videjeans: '<path d="M30 6h40l3 24 8 64H54l-4-52-4 52H19l8-64z"/><g fill="#fff" stroke="none" opacity=".2"><path d="M31 34c5-4 9-2 9 6l-4 36c-1 8-8 8-8 0zM69 34c-5-4-9-2-9 6l4 36c1 8 8 8 8 0z"/></g>' + strek('M29 14h42M50 14v28M54 14c0 10 0 16-4 20M29 27c8 0 11-6 11-13M71 27c-8 0-11-6-11-13M20 89h27M53 89h27M36 6v8M64 6v8') + '<circle class="saale" cx="50" cy="10" r="2"/>',
       joggebukse: '<path d="M30 7h40l8 77-4 10H59l-3-9-6-44-6 44-3 9H26l-4-10z"/>' + strek('M30 15h40M46 15v12M54 15v12M22 84h22M56 84h22'),
       shorts: '<path d="M28 20h44l9 50H54l-4-22-4 22H19z"/>' + strek('M27 29h46M50 29v19M27 40c7 0 10-4 10-11M73 40c-7 0-10-4-10-11'),
       joggesko: '<path d="M10 38c7 7 17 6 23-4l22 18c12 6 34 5 36 20H10z"/><path class="saale" d="M8 72h84v5c0 4-3 6-7 6H14c-4 0-6-2-6-6z"/>' + strek('M38 47l7-7M45 52l7-7M52 57l6-7M10 56c12 2 20 8 24 16'),
@@ -780,25 +799,29 @@ footer .wm{font-size:24px}
     };
     // Et antrekk lagres som en liste av [plagg, farge] med navn og ikke nummer, slik at nye plagg i listen ikke forskyver gamle antrekk.
     const nokkel = x => x.navn + '|' + x.a[0];
-    const nr = k => plagg.findIndex(x => nokkel(x) === k);
-    const lagret = (Array.isArray(l.lagret) ? l.lagret : []).filter(a => a && finnes(stiler, a.stil) && finnes(anledninger, a.anl) && Array.isArray(a.deler) && a.deler.length && a.deler.every(d => Array.isArray(d) && nr(d[0]) >= 0 && farger[d[1]]));
+    const skapNokkel = x => 'skap|' + x.id;
+    const finnPlagg = k => plagg.find(x => nokkel(x) === k) || klesskap.find(x => skapNokkel(x) === k);
+    const lagret = (Array.isArray(l.lagret) ? l.lagret : []).filter(a => a && finnes(stiler, a.stil) && finnes(anledninger, a.anl) && Array.isArray(a.deler) && a.deler.length && a.deler.every(d => Array.isArray(d) && finnPlagg(d[0]) && farger[d[1]]));
     const har = new Set((Array.isArray(l.har) ? l.har : []).filter(x => basis.includes(x)));
     const lagre = () => { try { localStorage.setItem(NOKKEL, JSON.stringify({ stil: valg.stil, anl: valg.anl, lagret, har: [...har] })); } catch (e) {} };
 
     const tilfeldig = liste => liste[Math.floor(Math.random() * liste.length)];
     const stil = () => stiler.find(s => s.id === valg.stil);
     const plasser = ['ytter', 'over', 'under', 'sko', 'ekstra'];
+    // Plagget fra klesskapet som antrekket bygges rundt, om noe er valgt.
+    let fast = null;
     const trekk = () => {
       const deler = [];
       plasser.forEach(plass => {
+        if (fast && fast.plass === plass) { deler.push([skapNokkel(fast), fast.farge]); return; }
         const mulige = plagg.filter(x => x.plass === plass && x.a.includes(valg.anl) && x.v.includes(valg.vaer));
         const iStil = mulige.filter(x => !x.s.length || x.s.includes(valg.stil));
         const x = tilfeldig(iStil.length ? iStil : mulige);
         if (!x) return;
         let f = x.navn === 'Jeans' || x.navn === 'Denimjakke' ? ['denim', 'svart'] : stil().f[plass];
         // Overdel, bukse og ytterplagg skal ikke ha samme farge.
-        if (plass === 'over' || plass === 'under') {
-          const brukt = deler.map(d => d[1]);
+        if (['ytter', 'over', 'under'].includes(plass)) {
+          const brukt = deler.map(d => d[1]).concat(fast ? fast.farge : []);
           const ledige = f.filter(k => !brukt.includes(k));
           if (ledige.length) f = ledige;
         }
@@ -807,16 +830,24 @@ footer .wm{font-size:24px}
       return deler;
     };
 
-    const tegn = deler => deler.map(([k, f], i) => `<svg viewBox="0 0 100 100" class="plagg${i < deler.length - 3 || deler.length < 5 && i < 2 ? ' stor' : ''}" style="--k:${farger[f][1]}">${former[plagg[nr(k)].form]}</svg>`).join('');
+    const tegn = deler => deler.map(([k, f], i) => `<svg viewBox="0 0 100 100" class="plagg${i < deler.length - 3 || deler.length < 5 && i < 2 ? ' stor' : ''}" style="--k:${farger[f][1]}">${former[finnPlagg(k).form]}</svg>`).join('');
     const navnPaa = (liste, id) => { const x = liste.find(y => (y.id || y[0]) === id); return x.navn || x[1]; };
     const tittel = (s, a) => navnPaa(stiler, s) + (a === 'tur' ? ' på tur' : a === 'hverdag' ? ' til hverdag' : ' til ' + a);
-    const beskriv = ([k, f]) => `${plagg[nr(k)].navn}, ${farger[f][0].toLowerCase()}`;
+    const beskriv = ([k, f]) => {
+      const x = finnPlagg(k);
+      return `${x.navn}${x.merke ? ' fra ' + x.merke.replace('&', '&amp;') : ''}, ${farger[f][0].toLowerCase()}`;
+    };
 
     let naa = [];
     const visAntrekk = () => {
       $('tittel').textContent = tittel(valg.stil, valg.anl);
       $('tegning').innerHTML = tegn(naa);
       $('deler').innerHTML = naa.map(d => `<li><i style="--k:${farger[d[1]][1]}"></i>${beskriv(d)}</li>`).join('');
+      $('slipp').hidden = !fast;
+      if (fast) {
+        $('slipp').textContent = `Bygget rundt ${fast.navn} ×`;
+        $('slipp').setAttribute('aria-label', `Ikke bygg antrekket rundt ${fast.navn}`);
+      }
       const alt = lagret.some(a => JSON.stringify(a.deler) === JSON.stringify(naa));
       $('lagre').textContent = alt ? 'Lagret' : 'Lagre antrekket';
       $('lagre').disabled = alt;
@@ -846,6 +877,7 @@ footer .wm{font-size:24px}
         const b = e.target.closest('.chip'); if (!b) return;
         valg[felt] = b.dataset.k;
         $(id).querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+        if (fast && !(fast.a.includes(valg.anl) && fast.v.includes(valg.vaer))) fast = null;
         lagre(); nytt(); visStil();
       });
     };
@@ -853,6 +885,21 @@ footer .wm{font-size:24px}
     chips('anledninger', 'anl', anledninger);
     chips('vaer', 'vaer', vaer);
 
+    const merk = (id, felt) => $(id).querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === valg[felt]));
+
+    $('skap').innerHTML = klesskap.map((x, i) => `<article><svg viewBox="${x.plass === 'under' ? '16 0 68 100' : '0 0 100 100'}" class="plagg" style="--k:${farger[x.farge][1]}" aria-hidden="true">${former[x.form]}</svg><div><span class="tag">${x.merke.replace('&', '&amp;')}</span><h3>${x.navn}</h3><p>${x.om}</p><p>${x.vask}</p><button type="button" class="liten" data-bruk="${i}" aria-label="Lag antrekk med ${x.navn}">Lag antrekk</button><br><a href="${x.lenke}" target="_blank" rel="noopener">Se plagget i butikken</a></div></article>`).join('');
+    $('skap').addEventListener('click', e => {
+      const b = e.target.closest('[data-bruk]'); if (!b) return;
+      fast = klesskap[b.dataset.bruk];
+      // Bytt anledning og vær hvis plagget ikke passer til det som er valgt.
+      if (!fast.a.includes(valg.anl)) valg.anl = fast.a[0];
+      if (!fast.v.includes(valg.vaer)) valg.vaer = fast.v[0];
+      merk('anledninger', 'anl'); merk('vaer', 'vaer');
+      lagre(); nytt();
+      $('tittel').focus({ preventScroll: true });
+      $('antrekk').scrollIntoView();
+    });
+    $('slipp').addEventListener('click', () => { fast = null; nytt(); $('tittel').focus({ preventScroll: true }); });
     $('ny').addEventListener('click', nytt);
     $('lagre').addEventListener('click', () => {
       lagret.unshift({ stil: valg.stil, anl: valg.anl, deler: naa });
