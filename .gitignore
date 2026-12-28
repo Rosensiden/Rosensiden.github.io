@@ -1,0 +1,6 @@
+klesskap/kilde/*.npz
+klesskap/kilde/*.png
+klesskap/kilde/*.json
+klesskap/kilde/jeans_raw.glb
+klesskap/kilde/node_modules/
+__pycache__/
