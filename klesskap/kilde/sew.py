@@ -27,9 +27,14 @@ for _k,_d in((0,1),(1,-1),(3,1),(2,-1)):
 cl=np.array([G[k][-1,j] for k,j in C]);A_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(cl,axis=0),axis=1))];LEN=A_[-1]
 def vedx(x,bak): i=min(range(len(C)),key=lambda i:abs(cl[i,0]-x)+(10 if (cl[i,2]<0)!=bak else 0));return A_[i]
 AB=float(A_[next(i for i,(k,_) in enumerate(C) if k==3)])   # midt bak
-HEMPER=[(vedx(-.0940,False),.015),(vedx(.0890,False),-.011),(AB,0.),(vedx(.156,True),.004),(vedx(-.156,True),-.004)]
+import os
+if os.environ.get('PAA'):               # på figuren: samme mål langs linningen som på buksa i skapet, så teksturene passer
+    _l=json.load(open(os.environ['PAA']));A_=A_*(_l['LEN']/LEN);LEN,AB,HEMPER,LAPP,MERKE=_l['LEN'],_l['AB'],_l['HEMPER'],_l['LAPP'],_l['MERKE']
+else:
+    HEMPER=[(vedx(-.0940,False),.015),(vedx(.0890,False),-.011),(AB,0.),(vedx(.156,True),.004),(vedx(-.156,True),-.004)];LAPP,MERKE=vedx(-.124,True),vedx(0.,True)
+    if __name__=='__main__': json.dump(dict(LEN=float(LEN),AB=AB,HEMPER=[[float(a),b] for a,b in HEMPER],LAPP=float(LAPP),MERKE=float(MERKE)),open('liv.json','w'))
 SG=[1,-1,-1,1]                          # u øker mot høyre sett utenfra. 0 foran høyre(+x), 1 bak +x, 2 foran -x, 3 bak -x
-PX,PY=4096,3072;AH=1.112;AW=AH*PX/PY    # atlas i meter
+PX,PY=4096,3072;AH=float(os.environ.get("AH","1.112"));AW=AH*PX/PY    # atlas i meter
 T=[];x0=.006
 for u,s in zip(U0,SG):
     q=u*[s,1];q=q-[q[...,0].min(),q[...,1].min()]+[x0,.007];T.append(q);x0+=np.ptp(q[...,0])+.012

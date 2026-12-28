@@ -8,7 +8,7 @@ def add(a,ct,ty,tgt,mm=False):
     bv.append(dict(buffer=0,byteOffset=len(buf),byteLength=a.nbytes,target=tgt));x=dict(bufferView=len(bv)-1,componentType=ct,count=len(a) if ty!='SCALAR' else a.size,type=ty)
     if mm:x['min']=a.min(0).tolist();x['max']=a.max(0).tolist()
     ac.append(x);buf+=a.tobytes();return len(ac)-1
-yy=d['denim_v'][:,1];SY=-(yy.max()+yy.min())/2;print('høyde',yy.max()-yy.min(),'midt',SY)
+yy=d['denim_v'][:,1];SY=0. if __import__('os').environ.get('PAA') else -(yy.max()+yy.min())/2;print('høyde',yy.max()-yy.min(),'midt',SY)
 for n in names:
     v,nn,t,f,c=[d[f'{n}_{k}'] for k in 'vntfc']
     if n=='denim': t=np.c_[t[:,0]/AW,1-t[:,1]/AH]
