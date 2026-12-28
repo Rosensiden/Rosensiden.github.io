@@ -126,7 +126,7 @@ export function strikk(o) {
         // hele rapporter forskyves tilfeldig, så mønsteret ikke gjentar seg synlig
         vec4 maske(sampler2D t, vec2 p, vec2 rp){ vec2 dx = dFdx(p) * mip, dy = dFdy(p) * mip; float n = vst(p * 1.7) * 7.0, k = floor(n), f = smoothstep(.3, .7, n - k); vec2 a = floor(vec2(hsh(vec2(k, 3.7)), hsh(vec2(k, 9.1))) * rp) / rp, b = floor(vec2(hsh(vec2(k + 1.0, 3.7)), hsh(vec2(k + 1.0, 9.1))) * rp) / rp; return mix(textureGrad(t, p + a, dx, dy), textureGrad(t, p + b, dx, dy), f); }`)
       .replace('#include <map_fragment>', `
-        if (vP.y > dekket.x && vP.y < dekket.y) discard; ${SIDE} float kode, inn; les(vColor, kode, inn); gYtre = gFor && inn < .5 ? 1.0 : 0.0; gAO = gFor ? vColor.r : vColor.g;
+        if (dekket.y < 5.0 && ((vP.y > dekket.x && vP.y < dekket.y) || (vP.y > dekket.x && abs(vP.x) > .125))) discard; ${SIDE} float kode, inn; les(vColor, kode, inn); gYtre = gFor && inn < .5 ? 1.0 : 0.0; gAO = gFor ? vColor.r : vColor.g;
         vec2 pm = vA * 2.0 - 1.0, pv = pm + (vec2(vst(pm * 260.0), vst(pm * 240.0 + 57.0)) - .5) * ujevn * .001; bool ribb = mod(floor(ribbM / exp2(kode)), 2.0) > .5, krage = mod(floor(krageM / exp2(kode)), 2.0) > .5; vec2 q = pv * (krage ? skC : ribb ? skB : skA), ms = krage ? msC : ribb ? msB : msA; vec2 px = q * ms; float fot = max(length(dFdx(px)), length(dFdy(px)));
         // begge oppslag gjøres alltid, ellers blir kantene mellom delene ujevne
         vec4 ta = maske(tA, pv * skA, rpA), tb = maske(tB, pv * skB, rpB), tc = maske(tC, pv * skC, rpC); gT = krage ? tc : ribb ? tb : ta; float vm = krage ? lys.z : ribb ? lys.y : lys.x; gRel = krage ? rel.z : ribb ? rel.y : rel.x; float krk = krage ? kr.z : ribb ? kr.y : kr.x;
