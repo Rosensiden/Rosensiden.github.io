@@ -116,28 +116,58 @@ a.tile:hover{border-color:var(--cor)}
 .kl-lagret .kl-tegning{padding:10px;margin:0 0 12px;grid-template-columns:repeat(5,1fr)}
 .kl-lagret .kl-tegning svg{grid-column:auto}
 .kl-lagret p{margin:0 0 10px}
-.kl-skap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,2vw,22px);margin:0 0 40px}
-.kl-scene{position:relative;height:clamp(440px,72vh,680px);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#f8fbfd,#d3e6f3 78%);color:#0f2d44}
+#kl-plass{scroll-margin-top:84px}
+.kl-skap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(14px,2.2vw,28px);align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(10px,1.8vw,20px);margin:0 0 20px}
+.kl-scene{position:sticky;top:84px;height:clamp(460px,calc(100vh - 212px),820px);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#f8fbfd,#d3e6f3 78%);color:#0f2d44}
 .kl-boks{position:absolute;inset:0;cursor:grab;touch-action:pan-y}.kl-boks:active{cursor:grabbing}
 .kl-boks canvas{position:relative;outline:0}
 .kl-boks:focus-visible{outline:3px solid var(--cor);outline-offset:-4px;border-radius:14px}
-.kl-boks img{position:absolute;left:0;top:34px;width:100%;height:calc(100% - 94px);object-fit:contain}
-.kl-hint{position:absolute;left:0;right:0;top:8px;text-align:center;margin:0;font-size:14px;color:#3d5a70;pointer-events:none}
+.kl-boks img{position:absolute;left:0;top:62px;width:100%;height:calc(100% - 128px);object-fit:contain}
+.kl-modus{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;padding:3px;border-radius:23px;background:rgba(255,255,255,.72);white-space:nowrap}
+.kl-modus button{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:#0f2d44;font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.kl-modus button[aria-pressed=true]{background:#0f2d44;color:#fff}
+.kl-hint{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);bottom:58px;text-align:center;margin:0;padding:1px 12px;border-radius:12px;background:rgba(248,251,253,.8);font-size:14px;color:#3d5a70;pointer-events:none}.kl-hint:empty{display:none}
 .kl-verktoy{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .kl-verktoy button{pointer-events:auto;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(255,255,255,.86);color:#0f2d44;font:600 14px Figtree,system-ui,sans-serif;cursor:pointer}
 .kl-verktoy button:hover{background:#fff}
-.kl-scene.er-3d .kl-uten,.kl-scene:not(.er-3d) .kl-verktoy{display:none}
-.kl-stor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#d3e6f3}
-.kl-stor .kl-scene{height:100%;border-radius:0}
-.kl-info h3{margin:6px 0 4px;font-size:28px}.kl-info p{margin:0 0 10px;color:var(--soft)}
-.kl-info .kl-knapper{align-items:center;margin-top:16px}
+.kl-scene.er-3d .kl-uten,.kl-scene:not(.er-3d) .kl-verktoy,.uten-3d .kl-modus,.uten-3d .kl-paa{display:none}
+.uten-3d .kl-hint{bottom:14px;background:none}
+.kl-velg{display:flex;flex-direction:column}
+.kl-hode{margin:0 0 14px}.kl-hode h2{font-size:clamp(26px,3vw,32px);margin:0 0 4px}.kl-hode p{margin:0;color:var(--soft)}
+.kl-faner{display:none}
+.kl-type h3{display:flex;align-items:baseline;gap:8px;font:600 18px/1.3 Figtree,system-ui,sans-serif;margin:0 0 8px}
+.kl-type h3 span{font-size:14px;font-weight:500;color:var(--soft)}
+.kl-plagg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.kl-plagg button{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:6px 6px 8px;border-radius:14px;border:2px solid var(--line);background:#edf4fa;color:#0f2d44;font:600 14px/1.25 Figtree,system-ui,sans-serif;text-align:center;cursor:pointer}
+.kl-plagg button:hover{border-color:var(--cor2)}
+.kl-plagg button span{margin:auto auto 0;font-weight:500;font-size:13px;color:#3d5a70}
+.kl-plagg button[aria-pressed=true]{border-color:var(--cor);background:#fff}
+.kl-plagg button[aria-pressed=true]::after{content:"";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--cor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.4 3.4L16 8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.kl-plagg img{display:block;width:100%;height:96px;object-fit:contain;margin:0 0 4px}
+.kl-paa{border-top:1px solid var(--line);padding-top:14px}
+.kl-paa p{margin:0 0 10px}
+.kl-stor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--panel);color:var(--ink)}
+.kl-stor .kl-skap{height:100%;margin:0;border:0;border-radius:0;padding:12px;grid-template-columns:minmax(0,1fr) minmax(300px,440px);grid-template-rows:minmax(0,1fr)}
+.kl-stor .kl-scene{position:relative;top:0;height:100%}
+.kl-stor .kl-velg{height:100%;overflow-y:auto;padding-right:4px}
+.kl-info{margin:0 0 40px}
+.kl-info h3{margin:6px 0 4px;font-size:26px}.kl-info p{margin:0 0 8px;color:var(--soft);max-width:44em}
+.kl-info .kl-knapper{align-items:center;margin-top:14px}
 .kl-info a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--cor3)}
-.kl-plagg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 20px;padding:0;list-style:none}
-.kl-plagg button{width:100%;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:#e9f2f9;color:#0f2d44;font:600 14px/1.25 Figtree,system-ui,sans-serif;cursor:pointer}
-.kl-plagg button[aria-pressed=true]{border-color:var(--cor)}
-.kl-plagg img{display:block;height:112px;margin:0 auto 6px}
+.kl-mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,168px),1fr));gap:12px;margin:0 0 40px}
+.kl-mine .rett{padding:10px;display:flex;flex-direction:column}
+.kl-mine img{display:block;width:100%;height:230px;object-fit:contain;border-radius:12px;background:radial-gradient(ellipse at 50% 38%,#f8fbfd,#d3e6f3 78%);margin:0 0 8px}
+.kl-mine p{margin:0 0 10px;font-size:14px;line-height:1.4}
+.kl-mine .kl-knapper{margin-top:auto;gap:6px}.kl-mine .liten{flex:1;padding:0 10px}
 .kl-basis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 12px;margin:0 0 24px}
-@media(max-width:760px){.kl-verktoy button{padding:0 11px}.kl-skap{grid-template-columns:minmax(0,1fr)}.kl-scene{height:min(66vh,540px)}.kl-stor .kl-scene{height:100%}.kl-antrekk{scroll-margin-top:195px;grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.kl-verktoy button{padding:0 11px}
+body:has(#v-klesstil:not([hidden])) header{position:static}
+.kl-skap,.kl-stor .kl-skap{display:flex;flex-direction:column;align-items:stretch;gap:10px}.kl-scene{position:relative;top:0;height:clamp(300px,calc(100svh - 330px),460px)}.kl-velg{display:contents}.kl-hode{order:-1;margin:0}.kl-hode p{font-size:15px}.kl-stor .kl-hode{display:none}
+.kl-stor .kl-skap{padding:0 0 10px}.kl-stor .kl-scene{flex:1;height:auto;border-radius:0}.kl-stor .kl-skap>*,.kl-stor .kl-velg>*{margin-left:0;margin-right:0}.kl-stor .kl-faner,.kl-stor .kl-paa{margin:0 10px}.kl-stor .kl-plagg{margin:0 0 6px}
+.kl-faner{display:flex;gap:6px;margin:0 0 8px}.kl-faner button{flex:1;min-height:44px;padding:0 8px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 15px Figtree,system-ui,sans-serif;cursor:pointer}.kl-faner button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.kl-type:not(.vis),.kl-type h3{display:none}.kl-plagg{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 -10px 10px;padding:0 10px 4px}.kl-plagg li{flex:0 0 108px;scroll-snap-align:center}.kl-plagg img{height:88px}
+.kl-paa{padding-top:10px}.kl-paa .liten{flex:1;padding:0 8px}
+.kl-antrekk{scroll-margin-top:14px;grid-template-columns:minmax(0,1fr)}}
 hr.skille{border:0;border-top:1px solid var(--line);margin:36px 0}
 .verktoy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:16px 0 28px}
 .pers{display:flex;align-items:center;gap:10px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:4px}
@@ -251,8 +281,43 @@ footer .wm{font-size:24px}
   <section class="view band" id="v-klesstil" hidden>
     <div class="wrap">
       <h1>Klesstil</h1>
-      <p class="lead">Velg stil, anledning og vær, så får du et antrekk der fargene passer sammen.</p>
+      <div id="kl-plass">
+        <div class="kl-skap" id="kl-skap">
+          <div class="kl-scene" id="kl-scene">
+            <div class="kl-boks" id="kl-boks" tabindex="0" role="img"><img id="kl-stille" class="kl-uten" alt=""></div>
+            <div class="kl-modus" id="kl-modus" role="group" aria-label="Hva som vises">
+              <button type="button" data-modus="figur" aria-pressed="true">På figuren</button><button type="button" data-modus="plagg" aria-pressed="false">Bare plagget</button>
+            </div>
+            <p class="kl-hint" id="kl-hint" aria-live="polite"></p>
+            <div class="kl-verktoy" id="kl-verktoy">
+              <button type="button" data-gjor="foran">Forfra</button><button type="button" data-gjor="bak">Bakfra</button>
+              <button type="button" data-gjor="ut" aria-label="Zoom ut">−</button><button type="button" data-gjor="inn" aria-label="Zoom inn">+</button>
+              <button type="button" data-gjor="stor" id="kl-storknapp">Større</button>
+            </div>
+          </div>
+          <div class="kl-velg">
+            <div class="kl-hode"><h2>Mitt klesskap</h2><p id="kl-hjelp">Trykk på et plagg for å ta det av eller på figuren.</p></div>
+            <div class="kl-faner" id="kl-faner" role="group" aria-label="Type klær"></div>
+            <div id="kl-typer"></div>
+            <div class="kl-paa">
+              <p id="kl-paa" aria-live="polite"></p>
+              <div class="kl-knapper">
+                <button type="button" class="liten" id="kl-tilfeldig">Tilfeldig antrekk</button>
+                <button type="button" class="liten" id="kl-ta-vare">Lagre antrekket</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog class="kl-stor" id="kl-stor" aria-label="Prøverommet i stor visning"></dialog>
+      <div class="kl-info" id="kl-info"></div>
+      <div id="kl-mine-boks" hidden>
+        <h2>Antrekk du har prøvd</h2>
+        <div class="kl-mine" id="kl-mine"></div>
+      </div>
 
+      <h2>Forslag til antrekk</h2>
+      <p class="lead">Velg stil, anledning og vær, så får du et antrekk der fargene passer sammen.</p>
       <div class="kl-valg" id="kl-valg">
         <div><h2 id="kl-l-stil">Stil</h2><div class="chips" id="kl-stiler" role="group" aria-labelledby="kl-l-stil"></div></div>
         <div><h2 id="kl-l-anl">Anledning</h2><div class="chips" id="kl-anledninger" role="group" aria-labelledby="kl-l-anl"></div></div>
@@ -271,27 +336,6 @@ footer .wm{font-size:24px}
           </div>
         </div>
       </div>
-
-      <h2>Mitt klesskap</h2>
-      <p class="lead" style="margin-bottom:14px">Plaggene du eier, i 3D. Drei dem rundt og zoom inn for å se detaljene.</p>
-      <div class="kl-skap" id="kl-skap">
-        <div id="kl-plass">
-          <div class="kl-scene" id="kl-scene">
-            <div class="kl-boks" id="kl-boks" tabindex="0" role="img"><img id="kl-stille" class="kl-uten" alt="" loading="lazy"></div>
-            <p class="kl-hint" id="kl-hint" aria-live="polite"></p>
-            <div class="kl-verktoy" id="kl-verktoy">
-              <button type="button" data-gjor="foran">Forfra</button><button type="button" data-gjor="bak">Bakfra</button>
-              <button type="button" data-gjor="ut" aria-label="Zoom ut">−</button><button type="button" data-gjor="inn" aria-label="Zoom inn">+</button>
-              <button type="button" data-gjor="stor" id="kl-storknapp">Større</button>
-            </div>
-          </div>
-        </div>
-        <div>
-          <ul class="kl-plagg" id="kl-plaggliste"></ul>
-          <div class="kl-info" id="kl-info"></div>
-        </div>
-      </div>
-      <dialog class="kl-stor" id="kl-stor" aria-label="Plagget i stor visning"></dialog>
 
       <h2 id="kl-stilnavn"></h2>
       <div class="kl-stil" id="kl-stil"></div>
@@ -445,8 +489,8 @@ footer .wm{font-size:24px}
   const seksjoner = [
     { id: 'laering', navn: 'Læring', tittel: 'Læringsplattform', tekst: 'Leksjoner og oppgaver, sortert etter fag.', ikon: 'bok', klar: true, stor: true,
       linjer: [['Fysikk', 'Åpne fag'], ['Matematikk', 'Åpne fag'], ['Kjemi', 'Åpne fag']] },
-    { id: 'klesstil', navn: 'Klesstil', tittel: 'Klesstil', tekst: 'Antrekk som passer til stilen din, anledningen og været.', ikon: 'henger', klar: true,
-      linjer: [['Antrekk', 'Få et forslag'], ['Mitt klesskap', 'Se i 3D'], ['Basisgarderobe', 'Sjekkliste']] },
+    { id: 'klesstil', navn: 'Klesstil', tittel: 'Klesstil', tekst: 'Prøv klærne dine på en 3D-figur, og få antrekk som passer sammen.', ikon: 'henger', klar: true,
+      linjer: [['Antrekk', 'Få et forslag'], ['Prøverom', 'Prøv klærne i 3D'], ['Basisgarderobe', 'Sjekkliste']] },
     { id: 'middag', navn: 'Middag', tittel: 'Middag og tilbud', tekst: 'Middagstips og snarveier til ukens kundeaviser.', ikon: 'gryte', klar: true,
       linjer: [['Middagstips', 'Få et forslag'], ['Tilbud', 'Kundeaviser']] },
     { id: 'ukeplan', navn: 'Ukeplan', tittel: 'Min ukeplan', tekst: 'Timeplanen for studiet, mandag til søndag.', ikon: 'kalender', klar: true,
@@ -772,19 +816,61 @@ footer .wm{font-size:24px}
     ];
 
     // Mitt klesskap: plaggene Vemund eier. Legg til nye her. id må være unik og bør ikke endres senere.
-    // plass, form, a, v: som i listen over. farge: en av fargene øverst. vask: fargen på 3D-modellen, se klesskap/LESMEG.md.
-    const chris = { navn: 'Relaxed Fit Jeans', merke: 'Jack & Jones', plass: 'under', form: 'videjeans', v: ['mildt', 'kjolig', 'kaldt'],
+    // type: genser, tskjorte eller bukse. plass, form, a, v: som i listen over. farge: en av fargene øverst.
+    // ord: slik plagget omtales i en setning. modell og vask: 3D-modellen og utseendet på den, se klesskap/LESMEG.md. Småbildet heter klesskap/plagg/<id>.webp.
+    const heleAaret = ['varmt', 'mildt', 'kjolig', 'kaldt'], uteVarmt = ['mildt', 'kjolig', 'kaldt'];
+    const bukseP = { type: 'bukse', plass: 'under', v: uteVarmt }, genserP = { type: 'genser', plass: 'over', form: 'genser', v: uteVarmt, a: ['hverdag', 'jobb'] };
+    const chris = { ...bukseP, navn: 'Relaxed Fit Jeans', merke: 'Jack & Jones', form: 'videjeans', modell: 'jeans', a: ['hverdag'],
       vaskeraad: 'Vask på vrangen, maks 30°. Heng til tørk, ikke tørketrommel.' };
     const klesskap = [
-      { ...chris, id: 'jj-12193398', kort: 'Blå', vask: 'blaa', farge: 'denim', a: ['hverdag'],
+      // Gensere
+      { ...genserP, id: 'jj-12306541', ord: 'gråbrun scubagenser', navn: 'Scubagenser med glidelås', kort: 'Scuba', fargenavn: 'Gråbrun', merke: 'Jack & Jones', modell: 'scuba', form: 'hoyhals', farge: 'beige',
+        om: 'Glatt og fast stoff med høy hals og toveis glidelås i metall. Løs passform. 77 % resirkulert polyester, 15 % viskose og 8 % elastan.', vaskeraad: 'Vask skånsomt på 40°.',
+        lenke: 'https://www.jackjones.com/nb-no/product/12306541_2018/loose-fit-hoey-hals-sweatshirt' },
+      { ...genserP, id: 'jj-12302732', ord: 'mørk grå teddygenser', navn: 'Teddygenser med halv glidelås', kort: 'Teddy', fargenavn: 'Mørk grå', merke: 'Jack & Jones', modell: 'teddy', form: 'hoyhals', farge: 'koks', a: ['hverdag'], v: ['kjolig', 'kaldt'],
+        om: 'Myk teddy med høy hals og brodert «Original Studio» på brystet. Løs passform. 100 % resirkulert polyester.', vaskeraad: 'Vask skånsomt på 40°.',
+        lenke: 'https://www.jackjones.com/nb-no/product/12302732_2042/loose-fit-hoey-hals-sweatshirt' },
+      { ...genserP, id: 'dm-7383370', ord: 'brun strikkegenser', navn: 'Genser i myk ullblanding', kort: 'Åpen krage', fargenavn: 'Brun', merke: 'Dressmann', modell: 'dressmann', farge: 'brun',
+        om: 'Strikket i en myk ullblanding med små nupper i garnet og åpen krage.',
+        lenke: 'https://dressmann.com/no/p/herre-gensere-strikkede-gensere-genser-myk-ullblanding-neps-brun/7383370_F850' },
+      { ...genserP, id: 'jj-12272407', ord: 'greige genser med glidelås', navn: 'Strikkegenser med halv glidelås', kort: 'Halv glidelås', fargenavn: 'Greige', merke: 'Jack & Jones Junior', modell: 'ellos', form: 'hoyhals', farge: 'beige',
+        om: 'Finstrikket genser med høy hals, kort glidelås og ribbekanter. 50 % bomull og 50 % polyester.', vaskeraad: 'Vask skånsomt på 40°.',
+        lenke: 'https://www.ellos.no/jack-jones-junior/genser-jprblaliam-knit-half-zip-bf-jnr/2107366-01' },
+      { ...genserP, id: 'jj-blubarkley', ord: 'beige strikkegenser', navn: 'Strikkegenser med rund hals', kort: 'Rund hals', fargenavn: 'Beige', merke: 'Jack & Jones Junior', modell: 'barkley', farge: 'beige',
+        om: 'Glattstrikket genser med rund hals og ribbekanter.',
+        lenke: 'https://www.thomassen1960.no/jprblubarkley-knit-crew-neck-jnr-2' },
+      { ...genserP, id: 'cu-7363212', ord: 'marineblå strikkegenser', navn: 'Strikket genser i ullblanding', kort: 'Ullblanding', fargenavn: 'Marineblå', merke: 'Cubus', modell: 'cubus', farge: 'marine',
+        om: 'Strikket i ull og bomull med rund hals og ribb i halsen, ermene og nederst.',
+        lenke: 'https://cubus.com/no/p/strikket-genser-i-ullblanding-navy-gensere-strikkede-gensere-herreklar/7363212_F593' },
+      { ...genserP, id: 'va-7381162', ord: 'gråmelert merinogenser', navn: 'Merino Crew strikkegenser', kort: 'Merino', fargenavn: 'Gråmelert', merke: 'Vailent', modell: 'merino', farge: 'graa',
+        om: 'Myk strikkegenser i 100 % merinoull med rund hals og ribbekanter.',
+        lenke: 'https://carlings.com/no/p/herre-genser-strikket-vailent-merino-crew-strikkegenser-melert-gra/7381162_F951' },
+      { ...genserP, id: 'se-16094385', ord: 'sort strukturstrikket genser', navn: 'Ross strikkegenser med struktur', kort: 'Struktur', fargenavn: 'Sort', merke: 'Selected Homme', modell: 'selected', farge: 'svart', a: ['hverdag', 'jobb', 'fest'],
+        om: 'Strukturstrikket genser i 100 % bomull med rund hals.',
+        lenke: 'https://www.boozt.com/no/no/selected-homme/slhross-ls-knit-structure-crew-neck-noos_32684207/231112234' },
+      // T-skjorter
+      { type: 'tskjorte', plass: 'over', form: 'tskjorte', id: 'va-7385132', ord: 'hvit T-skjorte', navn: 'Luca T-skjorte', kort: 'T-skjorte', fargenavn: 'Hvit', merke: 'Vailent', modell: 'luca', farge: 'hvit', a: ['hverdag'], v: heleAaret,
+        om: 'T-skjorte i 100 % bomull med rund hals og trykk foran og bak. Avslappet passform. Kan prøves alene eller under en genser.',
+        lenke: 'https://carlings.com/no/p/herre-topper-og-t-skjorter-vailent-luca-t-skjorte-hvit/7385132_F900' },
+      // Bukser
+      { ...chris, id: 'jj-12193398', ord: 'blå jeans', kort: 'Jeans', fargenavn: 'Blå', vask: 'blaa', farge: 'denim',
         om: 'Mellomblå med slitt vask. Høyt liv, vide ben og knappegylf. 80 % økologisk og 20 % resirkulert bomull.',
         lenke: 'https://www.jackjones.com/nb-no/product/12193398_3561/relaxed-fit-hoeyt-snitt-jeans' },
-      { ...chris, id: 'jj-12168656', kort: 'Sort', vask: 'sort', farge: 'svart', a: ['hverdag', 'fest'],
+      { ...chris, id: 'jj-12168656', ord: 'sorte jeans', kort: 'Jeans', fargenavn: 'Sort', vask: 'sort', farge: 'svart', a: ['hverdag', 'fest'],
         om: 'Helt sort med mørke sømmer. Høyt liv, vide ben og knappegylf. 80 % økologisk og 20 % resirkulert bomull.',
         lenke: 'https://www.jackjones.com/nb-no/product/12168656_2103/relaxed-fit-hoeyt-snitt-jeans' },
-      { ...chris, id: 'jj-12209663', kort: 'Grå', vask: 'graa', farge: 'graa', a: ['hverdag'],
+      { ...chris, id: 'jj-12209663', ord: 'grå jeans', kort: 'Jeans', fargenavn: 'Grå', vask: 'graa', farge: 'graa',
         om: 'Mellomgrå med slitt vask. Høyt liv, vide ben og knappegylf. 80 % økologisk og 20 % resirkulert bomull.',
-        lenke: 'https://www.jackjones.com/nb-no/product/12209663_3601/relaxed-fit-hoeyt-snitt-jeans' }
+        lenke: 'https://www.jackjones.com/nb-no/product/12209663_3601/relaxed-fit-hoeyt-snitt-jeans' },
+      { ...chris, id: 'jj-12300798', ord: 'ecru jeans', kort: 'Jeans', fargenavn: 'Ecru', vask: 'ecru', farge: 'krem',
+        om: 'Kremhvit denim med lyse sømmer og knapp i kobber. Høyt liv, vide ben og knappegylf. 95 % bomull og 5 % resirkulert bomull.',
+        lenke: 'https://www.jackjones.com/nb-no/product/12300798_43/relaxed-fit-jeans' },
+      { ...chris, id: 'jj-12289779', ord: 'sjokoladebrune jeans', kort: 'Jeans', fargenavn: 'Sjokoladebrun', vask: 'brun', farge: 'brun',
+        om: 'Sjokoladebrun denim med vide ben og knappegylf. 68 % bomull og 32 % resirkulert bomull.',
+        lenke: 'https://www.zalando.no/jack-and-jones-jjichris-jjoriginal-jeans-straight-leg-chocolate-brown-ja222g2sl-o11.html' },
+      { ...bukseP, id: 'jj-12302527', ord: 'brun kordfløyelsbukse', navn: 'Alex Baggy Fit kordfløyelsbukse', kort: 'Kordfløyel', fargenavn: 'Kakao', merke: 'Jack & Jones', form: 'videjeans', modell: 'kord', vask: 'kakao', farge: 'brun', a: ['hverdag', 'jobb'], v: ['kjolig', 'kaldt'],
+        om: 'Vid bukse i kordfløyel med fem lommer, høyt liv og glidelås i gylfen. 100 % bomull.', vaskeraad: 'Vask skånsomt på 40°.',
+        lenke: 'https://www.jackjones.com/nb-no/product/12302527_3069/baggy-fit-5-lommer' }
     ];
 
     const kropp = 'M36 14 20 20C14 24 12 34 6 76l13 3 9-35v42h44V44l9 35 13-3C88 34 86 24 80 20L64 14';
@@ -845,7 +931,13 @@ footer .wm{font-size:24px}
     try { l = JSON.parse(JSON.stringify(l).replaceAll('skap|jj-12262633', 'skap|jj-12193398')); } catch (e) {}
     const lagret = (Array.isArray(l.lagret) ? l.lagret : []).filter(a => a && finnes(stiler, a.stil) && finnes(anledninger, a.anl) && Array.isArray(a.deler) && a.deler.length && a.deler.every(d => Array.isArray(d) && finnPlagg(d[0]) && farger[d[1]]));
     const har = new Set((Array.isArray(l.har) ? l.har : []).filter(x => basis.includes(x)));
-    const lagre = () => { try { localStorage.setItem(NOKKEL, JSON.stringify({ stil: valg.stil, anl: valg.anl, lagret, har: [...har] })); } catch (e) {} };
+    // Det figuren har på seg, og antrekkene man har tatt vare på: {genser, tskjorte, bukse} med id-er
+    const typer = [['genser', 'Gensere'], ['tskjorte', 'T-skjorter'], ['bukse', 'Bukser']];
+    const lesAntrekk = a => { const o = {}; typer.forEach(([t]) => { o[t] = klesskap.find(x => x.type === t && a && x.id === a[t]) || null; }); return o; };
+    const somIder = o => Object.fromEntries(typer.map(([t]) => [t, o[t] ? o[t].id : null]));
+    const paa = lesAntrekk(l.paa || { tskjorte: 'va-7385132', genser: 'jj-12306541', bukse: 'jj-12193398' });
+    const mine = (Array.isArray(l.mine) ? l.mine : []).filter(a => a && typer.some(([t]) => lesAntrekk(a)[t]));
+    const lagre = () => { try { localStorage.setItem(NOKKEL, JSON.stringify({ stil: valg.stil, anl: valg.anl, lagret, har: [...har], paa: somIder(paa), mine })); return true; } catch (e) { return false; } };
 
     const tilfeldig = liste => liste[Math.floor(Math.random() * liste.length)];
     const stil = () => stiler.find(s => s.id === valg.stil);
@@ -887,7 +979,7 @@ footer .wm{font-size:24px}
       $('deler').innerHTML = naa.map(d => `<li><i style="--k:${farger[d[1]][1]}"></i>${beskriv(d)}</li>`).join('');
       $('slipp').hidden = !fast;
       if (fast) {
-        $('slipp').textContent = `Bygget rundt ${fast.navn}, ${fast.kort.toLowerCase()} ×`;
+        $('slipp').textContent = `Bygget rundt ${fast.ord} ×`;
         $('slipp').setAttribute('aria-label', `Ikke bygg antrekket rundt ${fast.navn}`);
       }
       const alt = lagret.some(a => JSON.stringify(a.deler) === JSON.stringify(naa));
@@ -929,47 +1021,98 @@ footer .wm{font-size:24px}
 
     const merk = (id, felt) => $(id).querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === valg[felt]));
 
-    let vist = klesskap[0], visning = null;
-    const visPlagg = () => {
-      $('plaggliste').innerHTML = klesskap.map((x, i) => `<li><button type="button" data-plagg="${i}" aria-pressed="${x === vist}" aria-label="${x.navn}, ${x.kort.toLowerCase()}"><img src="klesskap/jeans-${x.vask}-liten.webp?v=2" alt="" loading="lazy">${x.kort}</button></li>`).join('');
-      $('info').innerHTML = `<span class="tag">${vist.merke.replace('&', '&amp;')}</span><h3>${vist.navn}, ${vist.kort.toLowerCase()}</h3><p>${vist.om}</p><p>${vist.vaskeraad}</p>
-        <div class="kl-knapper"><button type="button" class="btn" data-bruk>Lag antrekk med denne</button><a href="${vist.lenke}" target="_blank" rel="noopener">Se plagget i butikken</a></div>`;
-      $('stille').src = `klesskap/jeans-${vist.vask}.webp?v=2`;
-      $('boks').setAttribute('aria-label', `${vist.navn}, ${vist.kort.toLowerCase()}, i 3D. Bruk piltastene til å rotere, pluss og minus til å zoome.`);
-      if (visning) visning.settVask(vist.vask);
+    // ---------- Prøverommet ----------
+    const V3D = '?v=3', trygg = t => t.replace(/&/g, '&amp;');       // økes sammen med VERSJON i klesskap/kilde/klesskap3d.js
+    let vist = typer.map(([t]) => paa[t]).find(Boolean) || klesskap[0], modus = 'figur', fane = vist.type, visning = null, fotoklar = false, uten3d = false;
+    const liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' og ' + a[a.length - 1];
+    const heter = x => `${x.navn}, ${x.fargenavn.toLowerCase()}`;
+    const erPaa = x => modus === 'figur' ? paa[x.type] === x : vist === x;
+    const visKnapper = () => {
+      $('typer').querySelectorAll('[data-id]').forEach(b => b.setAttribute('aria-pressed', erPaa(klesskap.find(x => x.id === b.dataset.id))));
+      $('typer').querySelectorAll('.kl-type').forEach(d => d.classList.toggle('vis', d.dataset.type === fane));
+      $('faner').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.type === fane));
+      $('modus').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modus === modus));
     };
+    const visInfo = () => {
+      $('info').innerHTML = `<span class="tag">${trygg(vist.merke)}</span><h3>${heter(vist)}</h3><p>${vist.om}${vist.vaskeraad ? ' ' + vist.vaskeraad : ''}</p>
+        <div class="kl-knapper">${modus === 'figur' || uten3d ? '' : '<button type="button" class="btn" data-prov>Prøv på figuren</button>'}<button type="button" class="btn ghost" data-bruk>Lag forslag med dette plagget</button><a href="${vist.lenke}" target="_blank" rel="noopener">Se plagget i butikken</a></div>`;
+      const deler = typer.map(([t]) => paa[t]).filter(Boolean);
+      $('paa').innerHTML = deler.length ? `<b>På figuren nå:</b> ${liste(deler.map(x => x.ord))}.` : 'Figuren har ingen klær på.';
+      const alt = mine.some(a => JSON.stringify(somIder(lesAntrekk(a))) === JSON.stringify(somIder(paa)));
+      $('ta-vare').textContent = alt ? 'Antrekket er lagret' : 'Lagre antrekket'; $('ta-vare').disabled = alt || !deler.length || !fotoklar;
+      $('stille').src = `klesskap/plagg/${vist.id}.webp${V3D}`;
+      $('boks').setAttribute('aria-label', modus === 'figur' ? `3D-figur med ${liste(deler.map(x => x.ord)) || 'ingen klær'}. Bruk piltastene til å rotere, pluss og minus til å zoome.` : `${heter(vist)}, i 3D. Bruk piltastene til å rotere, pluss og minus til å zoome.`);
+    };
+    const visMine = () => {
+      $('mine-boks').hidden = !mine.length;
+      $('mine').innerHTML = mine.map((a, i) => { const o = lesAntrekk(a), navn = typer.map(([t]) => o[t]).filter(Boolean).map(x => x.ord);
+        return `<div class="rett"><img src="${/^data:image\/(webp|png);base64,/.test(a.bilde) ? a.bilde : ''}" alt=""><p>${liste(navn).replace(/^./, c => c.toUpperCase())}</p><div class="kl-knapper"><button type="button" class="liten" data-ta-paa="${i}">Prøv på</button><button type="button" class="liten" data-kast="${i}" aria-label="Fjern antrekk ${i + 1}">Fjern</button></div></div>`; }).join('');
+    };
+    // Viser det som er valgt. Hver modell hentes første gang den brukes.
+    const oppdater = async () => {
+      visKnapper(); visInfo(); if (!visning) return;
+      const b = modus === 'figur' ? paa.bukse : vist.type === 'bukse' && vist, bk = b ? { modell: b.modell, vask: b.vask } : null, t = setTimeout(() => { $('hint').textContent = 'Henter plagget …'; }, 180);
+      let ok = true;
+      try { ok = await visning.vis(modus === 'figur' ? { figur: true, bukse: bk, topp: paa.genser?.modell, tskjorte: paa.tskjorte?.modell, fokus: vist.type } : { bukse: bk, topp: b ? null : vist.modell }); if (ok) $('hint').textContent = ''; }
+      catch (e) { console.error(e); $('hint').textContent = 'Fikk ikke hentet plagget. Sjekk nettet og prøv igjen.'; }
+      clearTimeout(t); return ok;
+    };
+    const bytt = x => { if (modus === 'figur') paa[x.type] = paa[x.type] === x ? null : x; vist = x; fane = x.type; lagre(); return oppdater(); };
+    // På små skjermer ligger knappene lenger ned enn figuren. Da rulles figuren fram igjen.
+    const visScene = () => { const r = $('scene').getBoundingClientRect(); if (!$('stor').open && (r.top < -40 || r.bottom > innerHeight + 40)) $('scene').scrollIntoView({ block: innerWidth > 760 ? 'nearest' : 'start', behavior: 'smooth' }); };
+    const settModus = m => { modus = m; return oppdater(); };
+    $('faner').innerHTML = typer.map(([t, n]) => `<button type="button" data-type="${t}" aria-pressed="false">${n}</button>`).join('');
+    $('typer').innerHTML = typer.map(([t, n]) => { const p = klesskap.filter(x => x.type === t); return `<section class="kl-type" data-type="${t}"><h3>${n} <span>${p.length}</span></h3><ul class="kl-plagg">${p.map(x => `<li><button type="button" data-id="${x.id}" aria-pressed="false" title="${trygg(heter(x))}"><img src="klesskap/plagg/${x.id}-liten.webp${V3D}" alt="" loading="lazy">${x.kort}<span>${x.fargenavn}</span></button></li>`).join('')}</ul></section>`; }).join('');
     // 3D-visningen er stor, så den hentes først når klesskapet er på skjermen.
     const start3d = async () => {
-      $('hint').textContent = 'Henter 3D-modellen …';
+      $('hint').textContent = 'Henter 3D-figuren …';
       try {
-        const { lagVisning } = await import('./klesskap/visning.js?v=2');
-        visning = await lagVisning($('boks'), { vask: vist.vask });
-        visning.settVask(vist.vask);
-        $('scene').classList.add('er-3d');
+        const { lagVisning } = await import('./klesskap/visning.js' + V3D);
+        visning = await lagVisning($('boks'), {});
+        await oppdater(); $('scene').classList.add('er-3d'); fotoklar = true; visInfo();
         $('hint').textContent = 'Dra for å rotere';
         if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { visning.drei(-.75); setTimeout(() => visning.drei(.75), 700); }
         $('boks').addEventListener('pointerdown', () => { $('hint').textContent = ''; }, { once: true });
       } catch (e) {
-        console.error(e);
-        $('hint').textContent = '3D virker ikke i denne nettleseren, så her er et bilde i stedet.';
+        console.error(e); visning = null; uten3d = true; modus = 'plagg'; $('skap').classList.add('uten-3d'); visKnapper(); visInfo();
+        $('hint').textContent = '3D kan ikke vises her, så du får bilder av plaggene i stedet.'; $('hjelp').textContent = 'Trykk på et plagg for å se det.';
       }
     };
     new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); start3d(); } }, { rootMargin: '300px' }).observe($('scene'));
     const gjor = { foran: () => visning.snuTil(0), bak: () => visning.snuTil(Math.PI), inn: () => visning.zoom(.75), ut: () => visning.zoom(1.33),
-      stor: () => { if ($('stor').open) $('stor').close(); else { $('stor').append($('scene')); $('stor').showModal(); visning.fri(true); $('storknapp').textContent = 'Lukk'; } } };
+      stor: () => { if ($('stor').open) $('stor').close(); else { $('stor').append($('skap')); $('stor').showModal(); visning.fri(true); $('storknapp').textContent = 'Lukk'; } } };
     $('verktoy').addEventListener('click', e => { const b = e.target.closest('[data-gjor]'); if (b && visning) gjor[b.dataset.gjor](); });
-    $('stor').addEventListener('close', () => { $('plass').append($('scene')); visning.fri(false); visning.nullstill(); $('storknapp').textContent = 'Større'; $('storknapp').focus(); });
+    $('stor').addEventListener('close', () => { $('plass').append($('skap')); visning.fri(false); visning.nullstill(); $('storknapp').textContent = 'Større'; $('storknapp').focus(); });
     $('boks').addEventListener('keydown', e => {
       const f = { ArrowLeft: () => visning.drei(-.4), ArrowRight: () => visning.drei(.4), '+': gjor.inn, '-': gjor.ut }[e.key];
       if (f && visning) { e.preventDefault(); f(); }
     });
-    visPlagg();
-    $('plaggliste').addEventListener('click', e => {
-      const b = e.target.closest('[data-plagg]'); if (!b) return;
-      vist = klesskap[b.dataset.plagg]; visPlagg();
-      $('plaggliste').querySelector('[aria-pressed=true]').focus();
+    $('modus').addEventListener('click', e => { const b = e.target.closest('[data-modus]'); if (b) settModus(b.dataset.modus); });
+    $('faner').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (b) { fane = b.dataset.type; visKnapper(); } });
+    $('typer').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) bytt(klesskap.find(x => x.id === b.dataset.id)); });
+    $('tilfeldig').addEventListener('click', () => {
+      const av = t => klesskap.filter(x => x.type === t), for_ = JSON.stringify(somIder(paa));
+      for (let i = 0; i < 12; i++) {
+        paa.bukse = tilfeldig(av('bukse')); const g = av('genser').filter(x => x.farge !== paa.bukse.farge);   // overdel og bukse skal ikke ha samme farge
+        paa.genser = Math.random() < .88 ? tilfeldig(g) : null; paa.tskjorte = !paa.genser || Math.random() < .7 ? tilfeldig(av('tskjorte')) : null;
+        if (JSON.stringify(somIder(paa)) !== for_) break;
+      }
+      modus = 'figur'; vist = paa.genser || paa.bukse; lagre(); oppdater(); visScene();
     });
+    $('ta-vare').addEventListener('click', async () => {
+      if (modus !== 'figur') await settModus('figur');
+      mine.unshift({ ...somIder(paa), bilde: visning.foto() }); mine.length = Math.min(mine.length, 24);
+      while (!lagre() && mine.length > 1) mine.pop();       // full lagringsplass: de eldste ryker først
+      visInfo(); visMine();
+    });
+    $('mine').addEventListener('click', e => {
+      const p = e.target.closest('[data-ta-paa]'), k = e.target.closest('[data-kast]');
+      if (k) { mine.splice(+k.dataset.kast, 1); lagre(); visMine(); visInfo(); }
+      if (p) { Object.assign(paa, lesAntrekk(mine[+p.dataset.taPaa])); modus = 'figur'; vist = paa.genser || paa.tskjorte || paa.bukse; fane = vist.type; lagre(); oppdater(); $('plass').scrollIntoView(); }
+    });
+    visKnapper(); visInfo(); visMine();
     $('info').addEventListener('click', e => {
+      if (e.target.closest('[data-prov]')) { settModus('figur'); if (paa[vist.type] !== vist) bytt(vist); $('plass').scrollIntoView(); return; }
       if (!e.target.closest('[data-bruk]')) return;
       fast = vist;
       // Bytt anledning og vær hvis plagget ikke passer til det som er valgt.

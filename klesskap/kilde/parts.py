@@ -180,8 +180,8 @@ def lapp(M,a0,wid,s0,s1,h,inni=False,th=.0012,nu=22,nv=16,bul=0.):
     S=V.reshape(nv,nu,3);rt=np.cross([0,1,0],nn[len(nn)//2])
     if (S[nv//2,-1]-S[nv//2,0])@rt<0: U[:,0]=1-U[:,0]
     addd(M,V,nn,U,vend(V,nn,f));q=np.arange(nu*nv).reshape(nv,nu);per=np.r_[q[0],q[1:,-1],q[-1,::-1][1:],q[::-1,0][1:]];pv=V[per];pn=nn[per];c=V.mean(0);S2=np.r_[pv,pv-pn*th];sn=pv-c;sn=nz(sn-pn*(sn*pn).sum(1,keepdims=True));sn=np.r_[sn,sn];addd(M,S2,sn,np.tile(U[per],(2,1)),vend(S2,sn,grid(2,len(per))))
-lapp(lea,vedx(-.124,True),.064,.0016,.0600,.0040,bul=.0003)
-lapp(lab,vedx(0.,True),.050,.0066,.0236,-.0032,inni=True,th=-.0004)
+lapp(lea,LAPP,.064,.0016,.0600,.0040,bul=.0003)
+lapp(lab,MERKE,.050,.0066,.0236,-.0032,inni=True,th=-.0004)
 # ======== tråden: smale bånd oppå stoffet
 sd_=np.load('sting.npz');SP=np.split(sd_['p'],np.cumsum(sd_['n'])[:-1]);TR=[dict(v=[],n=[],t=[],f=[]) for _ in range(2)];tap=0
 for p,w,kind in zip(SP,sd_['w'],sd_['k']):
