@@ -94,6 +94,30 @@ a.tile:hover{border-color:var(--cor)}
 .faghode{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
 .tilbake{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--cor3);text-decoration:none}
 .tom{background:transparent;border:2px dashed var(--line);border-radius:16px;padding:22px;color:var(--soft);grid-column:1/-1}
+.kl-valg{display:grid;gap:14px;margin:0 0 20px}
+.kl-valg h2{font:600 15px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:0 0 6px}
+.kl-valg .chips{margin:0}
+.kl-antrekk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,26px);margin:0 0 40px}
+.kl-tegning{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--sky);border-radius:14px;padding:clamp(12px,2vw,22px)}
+.kl-tegning svg{grid-column:span 2;width:100%;height:auto;display:block}
+.kl-tegning svg.stor{grid-column:span 3}
+.plagg{fill:var(--k);stroke:color-mix(in srgb,var(--k) 62%,var(--ink));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.plagg .strek{fill:none}.plagg .saale{fill:#f7f5f0}.plagg .mork{fill:color-mix(in srgb,var(--k) 70%,#000)}
+.kl-deler{list-style:none;margin:0 0 18px;padding:0}
+.kl-deler li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.kl-deler i,.kl-palett i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--k);border:1px solid var(--soft)}
+.kl-knapper{display:flex;flex-wrap:wrap;gap:10px}
+.kl-knapper .btn{font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}.kl-knapper .btn:disabled{opacity:.55;cursor:default}
+.kl-stil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 40px;margin:0 0 40px}
+.kl-stil p{margin:0 0 14px;max-width:38em}.kl-stil ul{margin:0;padding-left:20px}.kl-stil li{margin:0 0 6px}
+.kl-palett{display:flex;flex-wrap:wrap;gap:8px 16px}
+.kl-palett span{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.kl-lagret{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin:0 0 40px}
+.kl-lagret .kl-tegning{padding:10px;margin:0 0 12px;grid-template-columns:repeat(5,1fr)}
+.kl-lagret .kl-tegning svg{grid-column:auto}
+.kl-lagret p{margin:0 0 10px}
+.kl-basis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 12px;margin:0 0 24px}
+@media(max-width:760px){.kl-antrekk{grid-template-columns:minmax(0,1fr)}}
 hr.skille{border:0;border-top:1px solid var(--line);margin:36px 0}
 .verktoy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:16px 0 28px}
 .pers{display:flex;align-items:center;gap:10px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:4px}
@@ -183,6 +207,43 @@ footer .wm{font-size:24px}
       <div class="retter" id="fag-innhold"></div>
     </div>
   </section>
+  <section class="view band" id="v-klesstil" hidden>
+    <div class="wrap">
+      <h1>Klesstil</h1>
+      <p class="lead">Velg stil, anledning og vær, så får du et antrekk der fargene passer sammen.</p>
+
+      <div class="kl-valg" id="kl-valg">
+        <div><h2 id="kl-l-stil">Stil</h2><div class="chips" id="kl-stiler" role="group" aria-labelledby="kl-l-stil"></div></div>
+        <div><h2 id="kl-l-anl">Anledning</h2><div class="chips" id="kl-anledninger" role="group" aria-labelledby="kl-l-anl"></div></div>
+        <div><h2 id="kl-l-vaer">Vær</h2><div class="chips" id="kl-vaer" role="group" aria-labelledby="kl-l-vaer"></div></div>
+      </div>
+
+      <div class="kl-antrekk">
+        <div class="kl-tegning" id="kl-tegning" aria-hidden="true"></div>
+        <div>
+          <h2 id="kl-tittel"></h2>
+          <ul class="kl-deler" id="kl-deler" aria-live="polite"></ul>
+          <div class="kl-knapper">
+            <button class="btn" type="button" id="kl-ny">Nytt antrekk</button>
+            <button class="btn ghost" type="button" id="kl-lagre">Lagre antrekket</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="kl-stilnavn"></h2>
+      <div class="kl-stil" id="kl-stil"></div>
+
+      <h2>Lagrede antrekk</h2>
+      <div class="kl-lagret" id="kl-lagret"></div>
+
+      <h2>Basisgarderoben</h2>
+      <p class="lead" style="margin-bottom:8px">Plagg som kan kombineres med nesten alt. Kryss av det du har, så ser du hva som mangler.</p>
+      <p class="note" id="kl-status" aria-live="polite"></p>
+      <ul class="handle kl-basis" id="kl-basis"></ul>
+      <p class="note">Valg, lagrede antrekk og kryss huskes på denne enheten.</p>
+      <a class="btn ghost" href="#hjem" style="margin-top:12px">Tilbake til dashbordet</a>
+    </div>
+  </section>
   <section class="view band" id="v-middag" hidden>
     <div class="wrap">
       <h1>Middag og tilbud</h1>
@@ -264,6 +325,8 @@ footer .wm{font-size:24px}
   const seksjoner = [
     { id: 'laering', navn: 'Læring', tittel: 'Læringsplattform', tekst: 'Leksjoner og oppgaver, sortert etter fag.', ikon: 'bok', klar: true, stor: true,
       linjer: [['Fysikk', 'Åpne fag'], ['Matematikk', 'Åpne fag'], ['Kjemi', 'Åpne fag']] },
+    { id: 'klesstil', navn: 'Klesstil', tittel: 'Klesstil', tekst: 'Antrekk som passer til stilen din, anledningen og været.', ikon: 'henger', klar: true,
+      linjer: [['Antrekk', 'Få et forslag'], ['Basisgarderobe', 'Sjekkliste']] },
     { id: 'middag', navn: 'Middag', tittel: 'Middag og tilbud', tekst: 'Middagstips og snarveier til ukens kundeaviser.', ikon: 'gryte', klar: true,
       linjer: [['Middagstips', 'Få et forslag'], ['Tilbud', 'Kundeaviser']] },
     { id: 'ledig-2', tittel: 'Ledig plass', tekst: 'Til neste seksjon.', ikon: 'pluss', klar: false },
@@ -272,6 +335,7 @@ footer .wm{font-size:24px}
 
   const ikoner = {
     bok: '<svg class="ik" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 14c-5-4-12-5-18-4v26c6-1 13 0 18 4 5-4 12-5 18-4V10c-6-1-13 0-18 4z" fill="var(--sky)"/><path d="M24 14v26M24 14c-5-4-12-5-18-4v26c6-1 13 0 18 4 5-4 12-5 18-4V10c-6-1-13 0-18 4" fill="none" stroke="var(--cor)" stroke-width="3" stroke-linejoin="round"/></svg>',
+    henger: '<svg class="ik" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 20 6 34c-2 2-1 5 2 5h32c3 0 4-3 2-5z" fill="var(--sky)"/><path d="M19 13a5 5 0 1 1 7 4.500c-1.500.7-2 1.500-2 2.500L6 34c-2 2-1 5 2 5h32c3 0 4-3 2-5L24 20" fill="none" stroke="var(--cor)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     gryte: '<svg class="ik" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22h32v6a12 12 0 0 1-12 12h-8A12 12 0 0 1 8 28z" fill="var(--sky)" stroke="var(--cor)" stroke-width="3" stroke-linejoin="round"/><path d="M4 22h40M18 12c0-3 3-3 3-6M26 14c0-3 3-3 3-6" fill="none" stroke="var(--cor)" stroke-width="3" stroke-linecap="round"/></svg>',
     pluss: '<svg class="ik" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="5 5"/><path d="M24 16v16M16 24h16" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"/></svg>'
   };
@@ -508,6 +572,225 @@ footer .wm{font-size:24px}
   document.getElementById('butikker').innerHTML = butikker.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
   document.getElementById('t-uke').textContent = tilbud.length ? tilbudUke : 'Ingen tilbud lagt inn denne uken ennå. Se kundeavisene over.';
   document.getElementById('tilbudliste').innerHTML = tilbud.map(([v, b, p]) => `<li>${v}<span>${b}</span><b>${p}</b></li>`).join('');
+
+  // ---------- Klesstil ----------
+  {
+    const farger = {
+      hvit: ['Hvit', '#fbfaf6'], krem: ['Krem', '#eee3cd'], beige: ['Beige', '#cdb591'], brun: ['Brun', '#7a5238'], konjakk: ['Konjakk', '#a8622f'],
+      svart: ['Svart', '#23262b'], koks: ['Koksgrå', '#4c535b'], graa: ['Grå', '#a3aab0'], marine: ['Marineblå', '#22385c'], lysblaa: ['Lyseblå', '#a9cbe6'],
+      denim: ['Denimblå', '#4d729c'], gronn: ['Mørkegrønn', '#3f5a45'], oliven: ['Oliven', '#76764a'], burgunder: ['Burgunder', '#74293a'],
+      korall: ['Korall', '#ff6b57'], gul: ['Sennepsgul', '#d9a036']
+    };
+
+    // Stiler: hver plass (over, under, ytter, sko, ekstra) har farger som passer sammen.
+    const stiler = [
+      { id: 'skandinavisk', navn: 'Skandinavisk', tekst: 'Rolige farger, god passform og få detaljer. Materialene gjør jobben: ull, bomull og denim.',
+        tips: ['Hold deg til to eller tre farger i hvert antrekk.', 'Kombiner ett løst plagg med ett smalere.', 'La strikk eller ull gi antrekket struktur.'],
+        f: { over: ['hvit', 'krem', 'graa', 'lysblaa'], under: ['denim', 'svart', 'beige'], ytter: ['marine', 'koks', 'beige'], sko: ['hvit', 'svart'], ekstra: ['graa', 'marine'] } },
+      { id: 'klassisk', navn: 'Klassisk', tekst: 'Tidløse plagg som varer i mange år. Skjorte, strikk og ordentlige sko er grunnmuren.',
+        tips: ['Sjekk skuldrene først. Sitter de riktig, sitter resten som regel også.', 'La belte og sko ha omtrent samme farge.', 'Marineblå er mykere enn svart og passer til nesten alt.'],
+        f: { over: ['hvit', 'lysblaa', 'burgunder', 'krem'], under: ['marine', 'beige', 'koks'], ytter: ['marine', 'beige', 'koks'], sko: ['brun', 'konjakk'], ekstra: ['brun', 'burgunder'] } },
+      { id: 'street', navn: 'Street', tekst: 'Avslappet og litt større i formen. Hettegenser, joggesko og én ting som skiller seg ut.',
+        tips: ['Velg én sterk farge og la resten være nøytralt.', 'Er overdelen vid, bør buksa samles litt ved ankelen.', 'La skoene være blikkfanget.'],
+        f: { over: ['svart', 'graa', 'korall', 'krem'], under: ['svart', 'denim', 'oliven'], ytter: ['svart', 'oliven', 'gul'], sko: ['hvit', 'korall'], ekstra: ['svart', 'korall'] } },
+      { id: 'sporty', navn: 'Sporty', tekst: 'Behagelige plagg du kan bevege deg i, men som også fungerer utenfor treningssenteret.',
+        tips: ['Bland ett treningsplagg med vanlige klær.', 'Rene joggesko løfter hele antrekket.', 'Velg stoffer som puster og tørker raskt.'],
+        f: { over: ['hvit', 'marine', 'graa', 'lysblaa'], under: ['svart', 'marine', 'koks'], ytter: ['korall', 'marine', 'svart'], sko: ['hvit', 'graa'], ekstra: ['korall', 'marine'] } },
+      { id: 'vintage', navn: 'Vintage', tekst: 'Varme jordfarger og plagg med historie. Mye av det beste finner du brukt.',
+        tips: ['Bland ett eller to bruktfunn med nyere plagg.', 'Se etter ull, denim og skinn, de tåler tiden best.', 'Mål et plagg du liker, og ta med målene på bruktbutikken.'],
+        f: { over: ['krem', 'gul', 'burgunder', 'gronn'], under: ['denim', 'brun', 'beige'], ytter: ['konjakk', 'gronn', 'denim'], sko: ['brun', 'konjakk'], ekstra: ['gul', 'burgunder'] } }
+    ];
+    const anledninger = [['hverdag', 'Hverdag'], ['jobb', 'Jobb'], ['fest', 'Fest'], ['tur', 'På tur']];
+    const vaer = [['varmt', 'Varmt, over 18°'], ['mildt', 'Mildt, 10 til 18°'], ['kjolig', 'Kjølig, 0 til 10°'], ['kaldt', 'Kaldt, under 0°']];
+
+    // Plagg: navn, plass, form (tegning), a: anledninger, v: vær, s: stiler (tomt = passer alle).
+    const p = (navn, plass, form, a, v, s = '') => ({ navn, plass, form, a: a.split(' '), v: v.split(' '), s: s ? s.split(' ') : [] });
+    const plagg = [
+      p('T-skjorte', 'over', 'tskjorte', 'hverdag', 'varmt mildt'),
+      p('Linskjorte', 'over', 'skjorte', 'hverdag jobb fest', 'varmt', 'skandinavisk klassisk vintage'),
+      p('Pikéskjorte', 'over', 'pike', 'hverdag jobb', 'varmt mildt', 'klassisk sporty'),
+      p('Skjorte', 'over', 'skjorte', 'jobb fest', 'varmt mildt kjolig'),
+      p('Tynn ullgenser', 'over', 'genser', 'hverdag jobb fest', 'mildt kjolig', 'skandinavisk klassisk sporty'),
+      p('Hettegenser', 'over', 'hettegenser', 'hverdag', 'mildt kjolig kaldt', 'street sporty'),
+      p('Høyhalset genser', 'over', 'hoyhals', 'jobb fest hverdag', 'kjolig kaldt'),
+      p('Tykk strikkegenser', 'over', 'genser', 'hverdag jobb', 'kaldt', 'skandinavisk klassisk vintage'),
+      p('Teknisk T-skjorte', 'over', 'tskjorte', 'tur', 'varmt'),
+      p('Tynn ulltrøye', 'over', 'genser', 'tur', 'mildt kjolig'),
+      p('Ulltrøye og fleecejakke', 'over', 'hoyhals', 'tur', 'kaldt'),
+      p('Shorts', 'under', 'shorts', 'hverdag', 'varmt'),
+      p('Turshorts', 'under', 'shorts', 'tur', 'varmt'),
+      p('Turbukse', 'under', 'bukse', 'tur', 'mildt kjolig'),
+      p('Vindtett turbukse med ullunderlag', 'under', 'bukse', 'tur', 'kaldt'),
+      p('Jeans', 'under', 'jeans', 'hverdag', 'mildt kjolig kaldt', 'skandinavisk street vintage klassisk'),
+      p('Joggebukse', 'under', 'joggebukse', 'hverdag', 'mildt kjolig kaldt', 'sporty street'),
+      p('Chinos', 'under', 'bukse', 'hverdag jobb fest', 'varmt mildt kjolig'),
+      p('Dressbukse', 'under', 'bukse', 'jobb fest', 'varmt mildt kjolig', 'klassisk skandinavisk'),
+      p('Ullbukse', 'under', 'bukse', 'jobb fest', 'kaldt'),
+      p('Denimjakke', 'ytter', 'jakke', 'hverdag', 'mildt', 'vintage street skandinavisk'),
+      p('Overskjorte', 'ytter', 'jakke', 'hverdag jobb', 'mildt'),
+      p('Blazer', 'ytter', 'blazer', 'jobb fest', 'mildt'),
+      p('Ullfrakk', 'ytter', 'frakk', 'hverdag jobb fest', 'kjolig kaldt', 'skandinavisk klassisk vintage'),
+      p('Boblejakke', 'ytter', 'boble', 'hverdag jobb fest', 'kjolig kaldt', 'street sporty'),
+      p('Vindjakke', 'ytter', 'skall', 'hverdag', 'mildt kjolig', 'sporty'),
+      p('Vindjakke', 'ytter', 'skall', 'tur', 'mildt'),
+      p('Skalljakke', 'ytter', 'skall', 'tur', 'kjolig kaldt'),
+      p('Sandaler', 'sko', 'sandal', 'hverdag', 'varmt', 'vintage skandinavisk'),
+      p('Joggesko', 'sko', 'joggesko', 'hverdag', 'varmt mildt kjolig'),
+      p('Enkle skinnsneakers', 'sko', 'joggesko', 'jobb fest', 'varmt mildt kjolig', 'skandinavisk street sporty'),
+      p('Pensko', 'sko', 'pensko', 'jobb fest', 'varmt mildt kjolig', 'klassisk vintage'),
+      p('Fôrede støvletter', 'sko', 'stovel', 'hverdag jobb fest', 'kaldt'),
+      p('Tursko', 'sko', 'stovel', 'tur', 'varmt mildt'),
+      p('Fjellstøvler', 'sko', 'stovel', 'tur', 'kjolig kaldt'),
+      p('Solbriller', 'ekstra', 'briller', 'hverdag jobb fest', 'varmt'),
+      p('Caps', 'ekstra', 'caps', 'hverdag tur', 'varmt mildt'),
+      p('Belte', 'ekstra', 'belte', 'jobb fest', 'varmt mildt'),
+      p('Skjerf', 'ekstra', 'skjerf', 'hverdag jobb fest', 'kjolig kaldt'),
+      p('Lue', 'ekstra', 'lue', 'hverdag tur', 'kjolig kaldt')
+    ];
+
+    const kropp = 'M36 14 20 20C14 24 12 34 6 76l13 3 9-35v42h44V44l9 35 13-3C88 34 86 24 80 20L64 14';
+    const strek = d => `<path class="strek" d="${d}"/>`;
+    const genser = `<path d="${kropp}C58 23 42 23 36 14z"/>`;
+    const tskjorte = '<path d="M36 14 14 24 5 44l15 6 7-7v43h46V43l7 7 15-6-9-20-22-10C60 24 40 24 36 14z"/>';
+    const krage = '<path d="M37 13 50 28 63 13 57 9H43z"/>';
+    const bukse = '<path d="M31 7h38l8 87H56l-6-55-6 55H23z"/>' + strek('M30 15h40');
+    const former = {
+      tskjorte,
+      pike: tskjorte + krage + strek('M50 28v16'),
+      genser: genser + strek('M28 79h44M8 69l13 3M92 69l-13 3M34 17c5 10 27 10 32 0'),
+      skjorte: genser + krage + strek('M50 28v58M57 46h9v10h-9z'),
+      hoyhals: genser + '<path d="M40 6h20v13c-5 4-15 4-20 0z"/>' + strek('M28 79h44M40 12h20'),
+      hettegenser: genser + '<path d="M34 17c0-18 32-18 32 0-4 11-28 11-32 0z"/><path d="M37 60h26l6 17H31z"/>' + strek('M45 25v13M55 25v13M28 81h44'),
+      jakke: genser + krage + strek('M50 28v58M33 42h11v11H33zM56 42h11v11H56zM28 79h44'),
+      blazer: `<path d="${kropp}L50 54z"/><path d="M36 14 50 54 40 40 33 34zM64 14 50 54 60 40 67 34z"/>` + strek('M50 54v32M32 66h11M57 66h11'),
+      frakk: '<path d="M36 10 20 16C14 20 12 30 7 70l12 3 8-31v53h46V42l8 31 12-3C88 30 86 20 80 16L64 10 50 44z"/><path d="M36 10 50 44 38 34 31 26zM64 10 50 44 62 34 69 26z"/>' + strek('M50 44v51M32 66h10M58 66h10'),
+      boble: genser + '<path d="M38 8h24v13c-6 4-18 4-24 0z"/>' + strek('M50 23v63M28 36h44M28 48h44M28 60h44M28 73h44M14 42l14 4M11 57l12 4M86 42l-14 4M89 57l-12 4'),
+      skall: genser + '<path d="M34 17c0-18 32-18 32 0-4 11-28 11-32 0z"/>' + strek('M50 25v61M28 44l22 6 22-6M33 62l9 11M67 62l-9 11'),
+      bukse: bukse + strek('M50 15v24M36 22l-2 60M64 22l2 60'),
+      jeans: bukse + strek('M50 15v24M31 27c8 0 11-5 11-12M69 27c-8 0-11-5-11-12M24 86h20M56 86h20'),
+      joggebukse: '<path d="M30 7h40l8 77-4 10H59l-3-9-6-44-6 44-3 9H26l-4-10z"/>' + strek('M30 15h40M46 15v12M54 15v12M22 84h22M56 84h22'),
+      shorts: '<path d="M28 20h44l9 50H54l-4-22-4 22H19z"/>' + strek('M27 29h46M50 29v19M27 40c7 0 10-4 10-11M73 40c-7 0-10-4-10-11'),
+      joggesko: '<path d="M10 38c7 7 17 6 23-4l22 18c12 6 34 5 36 20H10z"/><path class="saale" d="M8 72h84v5c0 4-3 6-7 6H14c-4 0-6-2-6-6z"/>' + strek('M38 47l7-7M45 52l7-7M52 57l6-7M10 56c12 2 20 8 24 16'),
+      pensko: '<path d="M10 42c10 6 20 4 28-4l18 16c14 5 34 5 36 18H10z"/><path class="mork" d="M10 72h82v5H34v6H10z"/>' + strek('M38 48l8-6M45 54l8-6M66 57c-2 5-2 10 1 15'),
+      stovel: '<path d="M26 12h30v34c5 10 32 6 35 26H26z"/><path class="mork" d="M24 72h68v9H24z"/>' + strek('M26 20h30M44 28h12M44 36h12M45 44h12M26 56c10 0 17 6 19 16'),
+      sandal: '<path d="M8 68h84v6c0 4-3 6-7 6H14c-4 0-6-2-6-6z"/><path d="M52 68c4-16 24-18 32 0zM12 68c0-18 6-26 10-28l8 4c-6 6-8 14-8 24z"/><path d="M20 48c12-2 22 6 32 20h-9C36 58 28 54 19 56z"/>',
+      briller: '<path d="M10 40h34c2 18-4 28-16 28S8 56 10 40zM56 40h34c2 16-6 28-18 28S54 58 56 40z"/>' + strek('M44 44c3-4 9-4 12 0'),
+      caps: '<path d="M14 62C12 28 70 22 74 58z"/><path d="M14 62c18-6 40-8 58-6 14 1 24 6 22 14-20-6-52-8-80-1z"/>' + strek('M44 33c-6 6-8 14-8 24M44 33c8 5 12 13 13 22'),
+      belte: '<path d="M8 42h84v16H8z"/><path class="saale" d="M22 36h22v28H22zM28 42h10v16H28z" fill-rule="evenodd"/>' + strek('M58 50h.1M68 50h.1M78 50h.1M33 50h12'),
+      skjerf: '<path d="M54 40l14 46-15 4-13-44z"/><path d="M46 40 40 90H24l8-50z"/><path d="M22 26c10-14 46-14 56 0 4 18-14 26-28 26S18 44 22 26z"/>' + strek('M32 28c8 8 28 8 36 0M26 80h15M52 81l14-4'),
+      lue: '<circle cx="50" cy="17" r="9"/><path d="M20 62c0-48 60-48 60 0z"/><path d="M20 58h60c4 0 6 2 6 6v8c0 4-2 6-6 6H20c-4 0-6-2-6-6v-8c0-4 2-6 6-6z"/>' + strek('M30 58v20M40 58v20M50 58v20M60 58v20M70 58v20')
+    };
+
+    // Basisgarderoben: legg til eller fjern linjer her.
+    const basis = ['Hvit T-skjorte', 'Mørk T-skjorte', 'Hvit eller lyseblå skjorte', 'Tynn ullgenser', 'Tykk strikkegenser', 'Hettegenser', 'Mørke jeans', 'Chinos',
+      'Penbukse', 'Lett jakke', 'Varm vinterjakke', 'Regnjakke', 'Hvite joggesko', 'Pene sko', 'Vintersko', 'Belte', 'Lue og skjerf', 'Ullundertøy'];
+
+    const $ = id => document.getElementById('kl-' + id);
+    const NOKKEL = 'rosen-klesstil';
+    let l = {};
+    try { l = JSON.parse(localStorage.getItem(NOKKEL)) || {}; } catch (e) {}
+    const finnes = (liste, id) => liste.some(x => (x.id || x[0]) === id);
+    // Uten valgt vær gjetter vi ut fra årstiden. Været lagres ikke, siden det skifter.
+    const mnd = new Date().getMonth();
+    const valg = {
+      stil: finnes(stiler, l.stil) ? l.stil : 'skandinavisk',
+      anl: finnes(anledninger, l.anl) ? l.anl : 'hverdag',
+      vaer: mnd < 2 || mnd === 11 ? 'kaldt' : mnd < 4 || mnd > 8 ? 'kjolig' : mnd === 4 || mnd === 8 ? 'mildt' : 'varmt'
+    };
+    // Et antrekk lagres som en liste av [plagg, farge] med navn og ikke nummer, slik at nye plagg i listen ikke forskyver gamle antrekk.
+    const nokkel = x => x.navn + '|' + x.a[0];
+    const nr = k => plagg.findIndex(x => nokkel(x) === k);
+    const lagret = (Array.isArray(l.lagret) ? l.lagret : []).filter(a => a && finnes(stiler, a.stil) && finnes(anledninger, a.anl) && Array.isArray(a.deler) && a.deler.length && a.deler.every(d => Array.isArray(d) && nr(d[0]) >= 0 && farger[d[1]]));
+    const har = new Set((Array.isArray(l.har) ? l.har : []).filter(x => basis.includes(x)));
+    const lagre = () => { try { localStorage.setItem(NOKKEL, JSON.stringify({ stil: valg.stil, anl: valg.anl, lagret, har: [...har] })); } catch (e) {} };
+
+    const tilfeldig = liste => liste[Math.floor(Math.random() * liste.length)];
+    const stil = () => stiler.find(s => s.id === valg.stil);
+    const plasser = ['ytter', 'over', 'under', 'sko', 'ekstra'];
+    const trekk = () => {
+      const deler = [];
+      plasser.forEach(plass => {
+        const mulige = plagg.filter(x => x.plass === plass && x.a.includes(valg.anl) && x.v.includes(valg.vaer));
+        const iStil = mulige.filter(x => !x.s.length || x.s.includes(valg.stil));
+        const x = tilfeldig(iStil.length ? iStil : mulige);
+        if (!x) return;
+        let f = x.navn === 'Jeans' || x.navn === 'Denimjakke' ? ['denim', 'svart'] : stil().f[plass];
+        // Overdel, bukse og ytterplagg skal ikke ha samme farge.
+        if (plass === 'over' || plass === 'under') {
+          const brukt = deler.map(d => d[1]);
+          const ledige = f.filter(k => !brukt.includes(k));
+          if (ledige.length) f = ledige;
+        }
+        deler.push([nokkel(x), tilfeldig(f)]);
+      });
+      return deler;
+    };
+
+    const tegn = deler => deler.map(([k, f], i) => `<svg viewBox="0 0 100 100" class="plagg${i < deler.length - 3 || deler.length < 5 && i < 2 ? ' stor' : ''}" style="--k:${farger[f][1]}">${former[plagg[nr(k)].form]}</svg>`).join('');
+    const navnPaa = (liste, id) => { const x = liste.find(y => (y.id || y[0]) === id); return x.navn || x[1]; };
+    const tittel = (s, a) => navnPaa(stiler, s) + (a === 'tur' ? ' på tur' : a === 'hverdag' ? ' til hverdag' : ' til ' + a);
+    const beskriv = ([k, f]) => `${plagg[nr(k)].navn}, ${farger[f][0].toLowerCase()}`;
+
+    let naa = [];
+    const visAntrekk = () => {
+      $('tittel').textContent = tittel(valg.stil, valg.anl);
+      $('tegning').innerHTML = tegn(naa);
+      $('deler').innerHTML = naa.map(d => `<li><i style="--k:${farger[d[1]][1]}"></i>${beskriv(d)}</li>`).join('');
+      const alt = lagret.some(a => JSON.stringify(a.deler) === JSON.stringify(naa));
+      $('lagre').textContent = alt ? 'Lagret' : 'Lagre antrekket';
+      $('lagre').disabled = alt;
+    };
+    const nytt = () => {
+      const for_ = JSON.stringify(naa);
+      for (let i = 0; i < 8; i++) { naa = trekk(); if (JSON.stringify(naa) !== for_) break; }
+      visAntrekk();
+    };
+    const visStil = () => {
+      const s = stil();
+      const pal = [...new Set(Object.values(s.f).flat())];
+      $('stilnavn').textContent = s.navn + ': slik får du det til';
+      $('stil').innerHTML = `<div><p>${s.tekst}</p><div class="kl-palett">${pal.map(k => `<span><i style="--k:${farger[k][1]}"></i>${farger[k][0]}</span>`).join('')}</div></div><ul>${s.tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+    };
+    const visLagret = () => {
+      $('lagret').innerHTML = lagret.length ? lagret.map((a, i) => `<div class="rett"><div class="kl-tegning" aria-hidden="true">${tegn(a.deler)}</div><h4>${tittel(a.stil, a.anl)}</h4><p>${a.deler.map(beskriv).join('. ')}.</p><button type="button" class="liten" data-fjern="${i}" aria-label="Fjern antrekk ${i + 1}, ${tittel(a.stil, a.anl)}">Fjern</button></div>`).join('')
+        : '<div class="tom">Ingen antrekk lagret ennå. Trykk «Lagre antrekket» når du ser et du liker.</div>';
+    };
+    const visStatus = () => {
+      const igjen = basis.length - har.size;
+      $('status').textContent = igjen ? `Du har ${har.size} av ${basis.length} plagg.` : 'Du har hele basisgarderoben.';
+    };
+    const chips = (id, felt, liste) => {
+      $(id).innerHTML = liste.map(([k, t]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === valg[felt]}">${t}</button>`).join('');
+      $(id).addEventListener('click', e => {
+        const b = e.target.closest('.chip'); if (!b) return;
+        valg[felt] = b.dataset.k;
+        $(id).querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+        lagre(); nytt(); visStil();
+      });
+    };
+    chips('stiler', 'stil', stiler.map(s => [s.id, s.navn]));
+    chips('anledninger', 'anl', anledninger);
+    chips('vaer', 'vaer', vaer);
+
+    $('ny').addEventListener('click', nytt);
+    $('lagre').addEventListener('click', () => {
+      lagret.unshift({ stil: valg.stil, anl: valg.anl, deler: naa });
+      lagre(); visAntrekk(); visLagret();
+    });
+    $('lagret').addEventListener('click', e => {
+      const b = e.target.closest('[data-fjern]'); if (!b) return;
+      lagret.splice(Number(b.dataset.fjern), 1);
+      lagre(); visAntrekk(); visLagret();
+    });
+    $('basis').innerHTML = basis.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" ${har.has(x) ? 'checked' : ''}><b>${x}</b></label></li>`).join('');
+    $('basis').addEventListener('change', e => {
+      const x = basis[e.target.dataset.i]; if (!x) return;
+      if (e.target.checked) har.add(x); else har.delete(x);
+      lagre(); visStatus();
+    });
+
+    nytt(); visStil(); visLagret(); visStatus();
+  }
 
   // ---------- Læringsplattform ----------
   // Fag: legg til et nytt fag ved å kopiere en linje. id: små bokstaver uten æøå.
