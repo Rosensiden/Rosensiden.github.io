@@ -11,7 +11,7 @@ import { SNITT, denim, vevtekstur, kordtekstur, traad, skilt, laertekstur, merke
 import { strikk, strikketekstur, teddy, teddytekstur, lagdelt } from './stoff-strikk.js';
 import { VASK, TOPP, SKRIFT, SKRIFTB } from './utseende.js';
 
-const VERSJON = '?v=3'; // økes når modellen eller teksturene endres, så nettleseren ikke blander gammelt og nytt
+const VERSJON = '?v=4'; // økes når modellen eller teksturene endres, så nettleseren ikke blander gammelt og nytt
 // Utsnitt: midten av det som vises, høyde, bredde og hvor gulvet er (meter)
 const RAMMER = {
   figur: { midt: [0, .925, .02], h: 1.98, b: .92, gulv: 0, sk: [.62, .44], gr: [.30, .93, .22] },
@@ -61,6 +61,7 @@ export async function lagVisning(boks, { base = 'klesskap/', stille = false } = 
     mipper.push(mat.denim.userData.u.mip); return mat;
   });
   const settVask = (mat, n) => {
+    const lm = mat.merke.userData; lm.lys ||= mat.merke.map; mat.merke.map = VASK[n].merke ? (lm.mork ||= nakke(VASK[n].merke, 'JACK&JONES')) : lm.lys; mat.merke.emissiveIntensity = VASK[n].merke ? 0 : .12;   // lappen i livet er mørk på noen av buksene
     const v = VASK[n], u = mat.denim.userData.u; if (!v || mat.vask === n) return; mat.vask = n;
     v.rampe.forEach((c, i) => { const k = new Color().setStyle(c, NoColorSpace); u.rampe.value[i].set(k.r, k.g, k.b); });
     u.felt.value.fromArray(v.felt); u.mengde.value.set(v.loft, v.vask, v.slit, v.vev); u.inni.value.set(v.inni);
@@ -71,7 +72,7 @@ export async function lagVisning(boks, { base = 'klesskap/', stille = false } = 
   const pynt = (rot, mat, reserve) => { rot.traverse(o => { if (!o.isMesh) return; const n = mat[o.name] ? o.name : o.parent?.name; o.material = mat[n] || mat[reserve]; const tr = n === 'sting' || n === 'trens' || n === 'broderi'; o.castShadow = !tr; o.receiveShadow = true; if (tr) o.renderOrder = n === 'trens' ? 3 : 2; }); return rot; };
   const bukse = en(async navn => { const snitt = navn.split('-')[0], [g, mat] = await Promise.all([modell(navn), buksestoff(snitt)]); pynt(g, mat, 'denim'); g.userData.mat = mat; return g; });
   // Overdeler
-  const masker = en((k, v) => { const [type, b, h, r] = k.split('|'); return strikketekstur(renderer, type, liten ? 512 : 1024, { bredde: +b, hoyde: +h, retter: +r || 2, relieff: v }); });
+  const masker = en((k, v) => { const [type, b, h, r, a] = k.split('|'); return strikketekstur(renderer, type, liten ? 512 : 1024, { bredde: +b, hoyde: +h, retter: +r || 2, andel: +a || 0, relieff: v }); }), ribbe = m => m && masker(`ribb|${m.join('|')}`, .5);
   const kroller = en(() => teddytekstur(renderer, liten ? 512 : 1024));
   const overdel = en(async navn => {
     const v = TOPP[navn.replace('-under', '')], g = await modell(navn), mat = { sting: traad(false), trens: traad(true), metall: metall(v.metall || '#d0d0d0', .30), loper: metall(v.metall || '#d0d0d0', .26), baand: new MeshStandardMaterial({ color: v.baand || '#333', roughness: .9, side: DoubleSide }),
@@ -80,7 +81,7 @@ export async function lagVisning(boks, { base = 'klesskap/', stille = false } = 
     if (v.broderi) mat.broderi = new MeshPhysicalMaterial({ roughness: .8, specularIntensity: .25, map: broderi(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
     const [mb, mh] = v.maske || [.7, .55], a = masker(`glatt|${mb}|${mh}`, .5);
     if (v.stoff === 'teddy') mat.stoff = teddy({ ...v, tekstur: kroller(0), a });
-    else mat.stoff = strikk({ ...v, a: v.monster ? masker(`${v.monster}|${mb}|${mh}|${v.retter || 2}`, .5) : a, b: v.ribbmaske && masker(`ribb|${v.ribbmaske[0]}|${v.ribbmaske[1]}|${v.retter || 2}`, .5) });
+    else mat.stoff = strikk({ ...v, trykk: v.trykk && !navn.endsWith('-under') && { ...v.trykk, kart: await hent(v.trykk.kart, 1) }, a: v.monster ? masker(`${v.monster}|${mb}|${mh}|${v.retter || 2}|${v.andel || 0}`, .5) : a, b: ribbe(v.ribbmaske), c: ribbe(v.krageribb) });
     mipper.push(mat.stoff.userData.u.mip); let tann, tenner; const bort = [];
     g.traverse(o => { const n = o.name || o.parent?.name; if (n === 'tann' && o.isMesh) { tann = o; bort.push(o); } if (n === 'tenner' && o.isPoints) { tenner = o; bort.push(o); } });
     pynt(g, mat, 'stoff');
@@ -160,7 +161,7 @@ export async function lagVisning(boks, { base = 'klesskap/', stille = false } = 
     const [gx, gy, gz] = ramme.gr; ctl.target.clamp(v0.set(midt.x - gx, midt.y - gy, midt.z - gz), v1.set(midt.x + gx, midt.y + gy, midt.z + gz));
     const l = kamera.position.distanceTo(ctl.target), n = Math.min(1, Math.max(0, (l / avstand - .55) / .42)); if (n > 0 && ctl.enableZoom) ctl.target.lerp(midt, n * .12);
     if (ctl.update()) mer = true;
-    rigg.position.copy(midt); rigg.rotation.y = Math.atan2(kamera.position.x - ctl.target.x, kamera.position.z - ctl.target.z);
+    rigg.position.copy(midt); scene.environmentRotation.y = rigg.rotation.y = Math.atan2(kamera.position.x - ctl.target.x, kamera.position.z - ctl.target.z);
     const d = kamera.position.distanceTo(midt); kamera.near = Math.max(.02, d - ramme.h * .75); kamera.far = d + 2.5; if (mer) nr = 0;
     delbilde(nr); nr++; kjede = mer || (nr < maksDel() && !stille); if (kjede) be();
   }
@@ -217,7 +218,7 @@ export async function lagVisning(boks, { base = 'klesskap/', stille = false } = 
     // Lite bilde av antrekket rett forfra, til listen over lagrede antrekk
     foto(b = 200, h = 400) {
       const p = kamera.position.clone(), t = ctl.target.clone(), H = renderer.domElement.height, B = renderer.domElement.width, k = document.createElement('canvas'), d = Math.tan(kamera.fov * Math.PI / 360); k.width = b; k.height = h;
-      const a = avstand * 1.02; ctl.target.copy(midt); kamera.position.set(Math.sin(.3) * a, .10, Math.cos(.3) * a).add(midt); kamera.lookAt(midt); rigg.position.copy(midt); rigg.rotation.y = .3; kamera.near = .3; kamera.far = a + 2.5;
+      const a = avstand * 1.02; ctl.target.copy(midt); kamera.position.set(Math.sin(.3) * a, .10, Math.cos(.3) * a).add(midt); kamera.lookAt(midt); rigg.position.copy(midt); scene.environmentRotation.y = rigg.rotation.y = .3; kamera.near = .3; kamera.far = a + 2.5;
       for (let i = 0; i < 8; i++) delbilde(i); const hp = Math.min(H, (ramme.h + .05) / (2 * d * a) * H), bp = hp * b / h; k.getContext('2d').drawImage(renderer.domElement, (B - bp) / 2, (H - hp) / 2 - forskyv * renderer.getPixelRatio(), bp, hp, 0, 0, b, h);
       kamera.position.copy(p); ctl.target.copy(t); kamera.lookAt(t); nr = 0; bilde(performance.now()); return k.toDataURL('image/webp', .86);
     },

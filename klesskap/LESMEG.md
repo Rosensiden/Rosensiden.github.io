@@ -9,6 +9,7 @@ Klærne i «Mitt klesskap» er egne 3D-modeller. De er sydd av mønsterdeler og 
 - `jeans.glb` og `kord.glb`: buksene slik de henger i skapet. `jeans-paa.glb` og `kord-paa.glb`: de samme buksene på figuren.
 - `scuba.glb`, `teddy.glb`, `dressmann.glb`, `ellos.glb`, `barkley.glb`, `cubus.glb`, `merino.glb`, `selected.glb`, `luca.glb`: overdelene. De er simulert på figuren og brukes både alene og på. `luca-under.glb` er halsen og nederste kant på T-skjorta når den ligger under en genser.
 - `jeans-*.webp` og `kord-*.webp`: slitasje (`maske`), relieff (`normal`, `normal-y`), skygge i sømmene (`skygge`) og hvor buksa er lys og mørk (`vask`). `4k` er til PC, `2k` til mobil. Vev, strikk, kordfløyel og teddy tegnes av skjermkortet, så stoffet er skarpt også helt nær.
+- `luca-trykk-4k.webp` og `luca-trykk-2k.webp`: trykket på T-skjorta. Det er en egen, forenklet strektegning, laget av `kilde/trykk.js`.
 - `plagg/<id>.webp` og `plagg/<id>-liten.webp`: bilder av modellene, til listen og til nettlesere uten 3D.
 
 ## Legge til et plagg
@@ -25,3 +26,4 @@ Visningen senker oppløsningen selv på trege maskiner.
 
 - Kroppsformen til figuren bygger på grunnmodellen fra [MakeHuman](http://www.makehumancommunity.org) (CC0), hentet fra Python-pakken `anny`.
 - Skriften i broderiet på teddygenseren er tegnet av [Damion](https://fonts.google.com/specimen/Damion) (SIL Open Font License), lagt inn som omriss.
+- Bokstavene i trykket på T-skjorta er tegnet med [Leckerli One](https://fonts.google.com/specimen/Leckerli+One), [Pacifico](https://fonts.google.com/specimen/Pacifico), [Norican](https://fonts.google.com/specimen/Norican), [Dosis](https://fonts.google.com/specimen/Dosis) og [Cabin](https://fonts.google.com/specimen/Cabin) (alle SIL Open Font License).
