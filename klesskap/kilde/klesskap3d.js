@@ -11,7 +11,7 @@ import { SNITT, denim, vevtekstur, kordtekstur, traad, skilt, laertekstur, merke
 import { strikk, strikketekstur, teddy, teddytekstur, lagdelt } from './stoff-strikk.js';
 import { VASK, TOPP, SKRIFT, SKRIFTB } from './utseende.js';
 
-const VERSJON = '?v=4'; // økes når modellen eller teksturene endres, så nettleseren ikke blander gammelt og nytt
+const VERSJON = '?v=5'; // økes når modellen eller teksturene endres, så nettleseren ikke blander gammelt og nytt
 // Utsnitt: midten av det som vises, høyde, bredde og hvor gulvet er (meter)
 const RAMMER = {
   figur: { midt: [0, .925, .02], h: 1.98, b: .92, gulv: 0, sk: [.62, .44], gr: [.30, .93, .22] },
@@ -77,6 +77,7 @@ export async function lagVisning(boks, { base = 'klesskap/', stille = false } = 
   const overdel = en(async navn => {
     const v = TOPP[navn.replace('-under', '')], g = await modell(navn), mat = { sting: traad(false), trens: traad(true), metall: metall(v.metall || '#d0d0d0', .30), loper: metall(v.metall || '#d0d0d0', .26), baand: new MeshStandardMaterial({ color: v.baand || '#333', roughness: .9, side: DoubleSide }),
       merke: new MeshStandardMaterial({ roughness: .85, map: nakke(v.merke || '#eeeeee', v.navn || 'JACK & JONES'), side: DoubleSide }) };
+    if (navn.endsWith('-under')) { mat.sting.polygonOffsetFactor = 0; mat.sting.polygonOffsetUnits = -1; }   // ellers skinner sømmene på T-skjorta gjennom genseren når figuren er liten på skjermen
     if (v.traad) { mat.sting.userData.u.traadF.value.set(v.traad); mat.trens.userData.u.traadF.value.set(v.trens || v.traad); }
     if (v.broderi) mat.broderi = new MeshPhysicalMaterial({ roughness: .8, specularIntensity: .25, map: broderi(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
     const [mb, mh] = v.maske || [.7, .55], a = masker(`glatt|${mb}|${mh}`, .5);

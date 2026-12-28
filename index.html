@@ -1022,7 +1022,7 @@ footer .wm{font-size:24px}
     const merk = (id, felt) => $(id).querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === valg[felt]));
 
     // ---------- Prøverommet ----------
-    const V3D = '?v=4', trygg = t => t.replace(/&/g, '&amp;');       // økes sammen med VERSJON i klesskap/kilde/klesskap3d.js
+    const V3D = '?v=5', trygg = t => t.replace(/&/g, '&amp;');       // økes sammen med VERSJON i klesskap/kilde/klesskap3d.js
     let vist = typer.map(([t]) => paa[t]).find(Boolean) || klesskap[0], modus = 'figur', fane = vist.type, visning = null, fotoklar = false, uten3d = false;
     const liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' og ' + a[a.length - 1];
     const heter = x => `${x.navn}, ${x.fargenavn.toLowerCase()}`;
