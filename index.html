@@ -931,10 +931,10 @@ footer .wm{font-size:24px}
 
     let vist = klesskap[0], visning = null;
     const visPlagg = () => {
-      $('plaggliste').innerHTML = klesskap.map((x, i) => `<li><button type="button" data-plagg="${i}" aria-pressed="${x === vist}" aria-label="${x.navn}, ${x.kort.toLowerCase()}"><img src="klesskap/jeans-${x.vask}-liten.webp" alt="" loading="lazy">${x.kort}</button></li>`).join('');
+      $('plaggliste').innerHTML = klesskap.map((x, i) => `<li><button type="button" data-plagg="${i}" aria-pressed="${x === vist}" aria-label="${x.navn}, ${x.kort.toLowerCase()}"><img src="klesskap/jeans-${x.vask}-liten.webp?v=2" alt="" loading="lazy">${x.kort}</button></li>`).join('');
       $('info').innerHTML = `<span class="tag">${vist.merke.replace('&', '&amp;')}</span><h3>${vist.navn}, ${vist.kort.toLowerCase()}</h3><p>${vist.om}</p><p>${vist.vaskeraad}</p>
         <div class="kl-knapper"><button type="button" class="btn" data-bruk>Lag antrekk med denne</button><a href="${vist.lenke}" target="_blank" rel="noopener">Se plagget i butikken</a></div>`;
-      $('stille').src = `klesskap/jeans-${vist.vask}.webp`;
+      $('stille').src = `klesskap/jeans-${vist.vask}.webp?v=2`;
       $('boks').setAttribute('aria-label', `${vist.navn}, ${vist.kort.toLowerCase()}, i 3D. Bruk piltastene til å rotere, pluss og minus til å zoome.`);
       if (visning) visning.settVask(vist.vask);
     };
@@ -942,7 +942,7 @@ footer .wm{font-size:24px}
     const start3d = async () => {
       $('hint').textContent = 'Henter 3D-modellen …';
       try {
-        const { lagVisning } = await import('./klesskap/visning.js');
+        const { lagVisning } = await import('./klesskap/visning.js?v=2');
         visning = await lagVisning($('boks'), { vask: vist.vask });
         visning.settVask(vist.vask);
         $('scene').classList.add('er-3d');
